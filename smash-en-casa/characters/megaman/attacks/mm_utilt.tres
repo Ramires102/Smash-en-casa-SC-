@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_utilt"
+display_name = "Mega Upper"
+pose_style = "megaman_uppercut"
+vfx_type = "mm_mega_upper"
+attack_name = "Mega Uppercut"
+damage = 11.0
+base_knockback = 26.0
+knockback_scaling = 88.0
+angle_degrees = 86.0
+startup_frames = 6
+active_frames = 5
+recovery_frames = 15
+animation_name = "AttackUp"
+hitbox_offset = Vector3(0.55, 1.15, 0.0)
+hitbox_radius = 0.80
+self_impulse = Vector3(1.5, 4.5, 0.0)
+self_impulse_frame = 6

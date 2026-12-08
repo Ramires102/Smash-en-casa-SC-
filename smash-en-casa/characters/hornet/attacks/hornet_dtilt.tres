@@ -4,19 +4,20 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Corte Bajo Agachada"
-damage = 6
-base_knockback = 6
-knockback_scaling = 30
-angle_degrees = 30
-startup_frames = 3
+id = "hornet_dtilt"
+attack_name = "Barrido de Aguja"
+damage = 6.5
+base_knockback = 7.0
+knockback_scaling = 35.0
+angle_degrees = 68.0
+startup_frames = 4
 active_frames = 3
 recovery_frames = 8
+faf_frame = 13
 animation_name = "tilt_down"
-vfx_type = "silk_slash_low"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(1.1, -0.65, 0.0)
-hitbox_radius = 0.55
-
+hitbox_offset = Vector3(1.15, -0.45, 0.0)
+hitbox_radius = 0.65

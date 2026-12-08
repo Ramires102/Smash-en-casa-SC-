@@ -11,7 +11,11 @@ extends Control
 
 const CONTROLS_CONFIG_SCENE: PackedScene = preload("res://ui/controls_config.tscn")
 
+@onready var title_lbl: Label = get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Title")
 @onready var resume_btn: Button = get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ResumeButton")
+@onready var controls_btn: Button = get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ControlsButton")
+@onready var restart_btn: Button = get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RestartButton")
+@onready var menu_btn: Button = get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MenuButton")
 
 var _controls_config_instance: Control = null
 
@@ -20,6 +24,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameManager.pause_toggled.connect(_on_pause_toggled)
 	visibility_changed.connect(_on_visibility_changed)
+	Events.language_changed.connect(_on_language_changed)
+	_refresh_localized_texts()
 	visible = GameManager.is_paused
 	if visible:
 		_on_visibility_changed()
@@ -27,6 +33,23 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if GameManager.pause_toggled.is_connected(_on_pause_toggled):
 		GameManager.pause_toggled.disconnect(_on_pause_toggled)
+	if Events.language_changed.is_connected(_on_language_changed):
+		Events.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_new_locale: String) -> void:
+	_refresh_localized_texts()
+
+func _refresh_localized_texts() -> void:
+	if title_lbl:
+		title_lbl.text = LocalizationService.tr_text("PAUSE_TITLE")
+	if resume_btn:
+		resume_btn.text = "►  " + LocalizationService.tr_text("PAUSE_RESUME").to_upper()
+	if controls_btn:
+		controls_btn.text = "⚙  " + LocalizationService.tr_text("PAUSE_OPTIONS").to_upper()
+	if restart_btn:
+		restart_btn.text = "↺  " + LocalizationService.tr_text("PAUSE_RESTART").to_upper()
+	if menu_btn:
+		menu_btn.text = "✕  " + LocalizationService.tr_text("PAUSE_MENU").to_upper()
 
 func _on_pause_toggled(is_paused: bool) -> void:
 	visible = is_paused
@@ -46,16 +69,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(_controls_config_instance):
 		return
 
-	var is_pause_action: bool = event.is_action_pressed("ui_cancel") or (
+	# Solo pausar con Escape o el botón de pausa/Start (nunca con ui_cancel / botón B).
+	var is_pause_action: bool = (
 		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
 	)
 
 	if not is_pause_action:
 		for p_id in range(1, InputManager.MAX_PLAYERS + 1):
 			var action_name: String = "p%d_pause" % p_id
-			if InputManager.is_player_connected(p_id) and InputMap.has_action(action_name) and event.is_action_pressed(action_name):
+			if InputManager.is_player_connected(p_id) and InputMap.has_action(action_name) and event.is_action_pressed(action_name, false):
 				is_pause_action = true
 				break
+
+	if not is_pause_action and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		is_pause_action = true
 
 	if is_pause_action:
 		GameManager.toggle_pause()

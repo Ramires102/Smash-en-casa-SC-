@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_bair"
+display_name = "Trombón Explosivo"
+pose_style = "sans_trombone_blast"
+vfx_type = "sans_trombone_blast"
 attack_name = "Trombone Reverse Blast"
 damage = 12.0
 base_knockback = 34.0

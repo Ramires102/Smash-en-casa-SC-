@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "hornet_usmash"
 attack_name = "Sierra Circular de Seda"
-damage = 18
-base_knockback = 14
-knockback_scaling = 80
-angle_degrees = 88
+damage = 16.0
+base_knockback = 13.0
+knockback_scaling = 88.0
+angle_degrees = 86.0
 startup_frames = 7
-active_frames = 18
-recovery_frames = 16
+active_frames = 12
+recovery_frames = 15
 animation_name = "buzzsaw"
-vfx_type = "silk_buzzsaw"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(0.0, 0.85, 0.0)
+hitbox_offset = Vector3(0.0, 1.05, 0.0)
 hitbox_radius = 0.95
-

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://pizza_wheel_proj" path="res://characters/freddy_ssj3/pizza_wheel_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_special_neutral"
+attack_name = "Pizza Wheel Áureo (FNAF World)"
+display_name = "Pizza Wheel Áureo"
+animation_name = "SpecialNeutral"
+pose_style = "fnaf_pizza_wheel"
+vfx_type = "stardust_orb"
+attack_type = "special"
+is_special_attack = true
+damage = 15.0
+base_knockback = 12.0
+knockback_scaling = 0.45
+angle_degrees = 38.0
+startup_frames = 16
+active_frames = 12
+recovery_frames = 22
+faf_frame = 48
+hitbox_offset = Vector3(1.1, 0.1, 0.0)
+hitbox_radius = 0.85
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 16
+projectile_speed = 14.0
+projectile_offset = Vector2(1.1, 0.1)
+projectile_lifetime = 2.4
+is_aerial = false

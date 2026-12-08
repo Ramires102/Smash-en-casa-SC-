@@ -16,3 +16,4 @@ animation_name = "AttackDown"
 is_aerial = false
 hitbox_offset = Vector3(0.65, -0.4, 0.0)
 hitbox_radius = 0.6
+vfx_type = "none"

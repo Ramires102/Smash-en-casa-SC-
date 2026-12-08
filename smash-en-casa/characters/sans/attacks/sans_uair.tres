@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_uair"
+display_name = "Arco Celestial"
+pose_style = "sans_bone_surge"
+vfx_type = "sans_ceiling_bone_rain"
 attack_name = "Skyward Bone Arc"
 damage = 9.0
 base_knockback = 28.0

@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_nair"
+display_name = "Órbita de Huesos"
+pose_style = "sans_nair_orbit"
+vfx_type = "sans_bone_carousel"
 attack_name = "Orbiting Bone Barrier"
 damage = 8.0
 base_knockback = 20.0

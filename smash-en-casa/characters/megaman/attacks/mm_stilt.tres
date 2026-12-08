@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://c_mm_buster_proj" path="res://characters/megaman/buster_pellet_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_stilt"
+display_name = "Charge Shot"
+pose_style = "megaman_buster_aim"
+vfx_type = "mm_buster_muzzle"
+attack_name = "Mega Buster Charge Shot"
+damage = 10.5
+base_knockback = 24.0
+knockback_scaling = 82.0
+angle_degrees = 36.0
+startup_frames = 8
+active_frames = 4
+recovery_frames = 16
+animation_name = "AttackSide"
+hitbox_offset = Vector3(0.95, 0.2, 0.0)
+hitbox_radius = 0.65
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 8
+projectile_offset = Vector3(1.1, 0.25, 0.0)
+projectile_speed = 21.0
+projectile_lifetime = 1.25
+projectile_spread_angles = [0.0]

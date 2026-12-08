@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://c_mm_leaf_shield_proj" path="res://characters/megaman/leaf_shield_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_special_down"
+display_name = "Leaf Shield"
+pose_style = "megaman_leaf_summon"
+vfx_type = "none"
+attack_name = "Leaf Shield"
+damage = 8.0
+base_knockback = 22.0
+knockback_scaling = 72.0
+angle_degrees = 40.0
+startup_frames = 5
+active_frames = 4
+recovery_frames = 12
+animation_name = "SpecialDown"
+hitbox_offset = Vector3(0.0, 0.2, 0.0)
+hitbox_radius = 0.85
+is_special_attack = true
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 5
+projectile_offset = Vector3(0.9, 0.25, 0.0)
+projectile_speed = 18.0
+projectile_lifetime = 1.6
+projectile_spread_angles = [0.0]

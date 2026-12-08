@@ -30,12 +30,20 @@ static func damp(current: float, target: float, lambda_val: float, dt: float) ->
 	return lerpf(current, target, 1.0 - exp(-lambda_val * dt))
 
 func setup(data: CharacterData) -> void:
-	var is_sans: bool = data != null and data.character_name.to_lower().contains("sans")
+	var char_name_lower: String = data.character_name.to_lower() if data != null else ""
+	var is_sans: bool = char_name_lower.contains("sans")
+	var is_hornet: bool = char_name_lower.contains("hornet")
 	if is_sans:
 		ts_movement_speed = 7.4
 		ts_acceleration = 34.0
 		ts_jump_force = 11.8
 		ts_air_speed = 7.2
+	elif is_hornet:
+		# Hornet (Hollow Knight / Silksong): duelista ágil y acrobática
+		ts_movement_speed = 9.3
+		ts_acceleration = 42.0
+		ts_jump_force = 12.8
+		ts_air_speed = 8.6
 	else:
 		ts_movement_speed = 8.6
 		ts_acceleration = 38.0

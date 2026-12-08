@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_stilt"
+attack_name = "Golden Mic Slam"
+display_name = "Martillazo de Micrófono"
+animation_name = "AttackSide"
+pose_style = "fnaf_mic_slam"
+vfx_type = "freddy_mic_shockwave"
+attack_type = "ground"
+is_special_attack = false
+damage = 11.5
+base_knockback = 12.0
+knockback_scaling = 0.55
+angle_degrees = 42.0
+startup_frames = 9
+active_frames = 6
+recovery_frames = 16
+faf_frame = 28
+hitbox_offset = Vector3(1.15, 0.1, 0.0)
+hitbox_radius = 0.85
+is_aerial = false

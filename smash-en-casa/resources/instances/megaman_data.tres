@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3 uid="uid://c_megaman_data"]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_chardata"]
+[ext_resource type="Resource" uid="uid://megaman_moveset" path="res://characters/megaman/megaman_moveset.tres" id="2_mset"]
+[ext_resource type="PackedScene" uid="uid://c_megaman_model_scene" path="res://characters/megaman/megaman.tscn" id="3_scene"]
+[ext_resource type="Texture2D" path="res://assets/logos/logo_megaman.png" id="4_logo"]
+
+[resource]
+script = ExtResource("1_chardata")
+character_name = "Mega Man"
+run_speed = 2.05
+walk_speed = 1.18
+initial_dash_speed = 2.0
+traction = 0.14
+jump_velocity = 15.0
+short_hop_velocity = 11.2
+air_speed = 1.05
+air_acceleration = 0.05
+air_friction = 0.012
+weight = 94.0
+gravity = 0.088
+fall_speed = 1.80
+fast_fall_speed = 2.75
+pushbox_radius = 0.48
+character_color = Color(0.15, 0.65, 1.0, 1.0)
+logo_texture = ExtResource("4_logo")
+model_scene = ExtResource("3_scene")
+model_offset = Vector3(0, -0.9, 0)
+model_scale = 0.00105
+moveset = ExtResource("2_mset")

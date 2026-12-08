@@ -20,12 +20,14 @@ signal blast_zone_entered(body: Node)
 @onready var core_crystal: Node3D = get_node_or_null("MainPlatform/CoreCrystal")
 
 var _anim_time: float = 0.0
+var _upgrade_anim_nodes: Dictionary = {}
 
 func _ready() -> void:
 	if blast_zone_2d == null:
 		blast_zone_2d = get_node_or_null("BlastZone2D")
 	if blast_zone_2d and not blast_zone_2d.body_entered.is_connected(_on_blast_zone_body_entered):
 		blast_zone_2d.body_entered.connect(_on_blast_zone_body_entered)
+	StageVisualUpgrader.apply_details(self, _upgrade_anim_nodes)
 
 func _process(delta: float) -> void:
 	_anim_time += delta
@@ -34,6 +36,30 @@ func _process(delta: float) -> void:
 	if core_crystal:
 		core_crystal.rotate_y(delta * 0.5)
 		core_crystal.position.y = -2.3 + sin(_anim_time * 1.2) * 0.08
+	_process_upgrade_animations(delta)
+
+func _process_upgrade_animations(delta: float) -> void:
+	if _upgrade_anim_nodes.has("astral_inner_ring"):
+		var r: Node3D = _upgrade_anim_nodes["astral_inner_ring"]
+		if is_instance_valid(r):
+			r.rotate_z(-delta * 0.12)
+	if _upgrade_anim_nodes.has("astral_lanterns"):
+		var lanterns: Array = _upgrade_anim_nodes["astral_lanterns"]
+		for i in range(lanterns.size()):
+			var l: Node3D = lanterns[i]
+			if is_instance_valid(l):
+				l.position.y += sin(_anim_time * 1.5 + float(i) * 1.3) * delta * 0.12
+	if _upgrade_anim_nodes.has("cyber_leds"):
+		var leds: Array = _upgrade_anim_nodes["cyber_leds"]
+		for i in range(leds.size()):
+			var led: MeshInstance3D = leds[i]
+			if is_instance_valid(led):
+				var pulse := 0.5 + 0.5 * sin(_anim_time * 3.0 + float(i) * 0.7)
+				led.scale.x = 0.85 + pulse * 0.25
+	if _upgrade_anim_nodes.has("volcano_lava"):
+		var lava: Node3D = _upgrade_anim_nodes["volcano_lava"]
+		if is_instance_valid(lava):
+			lava.position.y = -10.5 + sin(_anim_time * 0.8) * 0.12
 
 func _on_blast_zone_body_entered(body: Node) -> void:
 	if body is Character and body.is_inside_tree() and body.visible:

@@ -318,7 +318,6 @@ func _setup_ui_input_map() -> void:
 		_register_action_joy_button("ui_accept", JOY_BUTTON_A, dev)
 		_register_action_joy_button("ui_select", JOY_BUTTON_A, dev)
 		_register_action_joy_button("ui_cancel", JOY_BUTTON_B, dev)
-		_register_action_joy_button("ui_cancel", JOY_BUTTON_START, dev)
 		_register_action_joy_button("ui_left", JOY_BUTTON_DPAD_LEFT, dev)
 		_register_action_joy_button("ui_right", JOY_BUTTON_DPAD_RIGHT, dev)
 		_register_action_joy_button("ui_up", JOY_BUTTON_DPAD_UP, dev)
@@ -528,6 +527,13 @@ func _physics_process(_delta: float) -> void:
 		_prev_move_x[p_id] = current_x
 
 func _input(event: InputEvent) -> void:
+	# Atajo universal de pantalla completa (F11 o Alt+Enter)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+			toggle_fullscreen()
+			get_viewport().set_input_as_handled()
+			return
+
 	var now: float = Time.get_ticks_msec() / 1000.0
 	for p_id in range(1, MAX_PLAYERS + 1):
 		if not is_player_connected(p_id):
@@ -537,6 +543,14 @@ func _input(event: InputEvent) -> void:
 			continue
 		_track_double_tap_direction(event, p_id, prefix + "left", "left", now)
 		_track_double_tap_direction(event, p_id, prefix + "right", "right", now)
+
+## Alterna entre modo pantalla completa (exclusive fullscreen) y modo ventana
+func toggle_fullscreen() -> void:
+	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 
 func _track_double_tap_direction(event: InputEvent, p_id: int, action: String, side: String, now: float) -> void:
 	if event.is_action_pressed(action, false) and not event.is_echo():
@@ -580,6 +594,9 @@ func is_attack_pressed(player_id: int) -> bool:
 func is_special_pressed(player_id: int) -> bool:
 	return is_player_connected(player_id) and Input.is_action_just_pressed("p%d_special" % player_id)
 
+func is_special_held(player_id: int) -> bool:
+	return is_player_connected(player_id) and Input.is_action_pressed("p%d_special" % player_id)
+
 func is_shield_pressed(player_id: int) -> bool:
 	return is_player_connected(player_id) and Input.is_action_pressed("p%d_shield" % player_id)
 
@@ -603,6 +620,7 @@ func get_player_input(player_id: int) -> PlayerInput:
 	pi.jump_held = is_jump_held(player_id)
 	pi.attack_pressed = is_attack_pressed(player_id)
 	pi.special_pressed = is_special_pressed(player_id)
+	pi.special_held = is_special_held(player_id)
 	pi.shield_pressed = is_shield_pressed(player_id)
 	pi.shield_just_pressed = is_shield_just_pressed(player_id)
 	return pi

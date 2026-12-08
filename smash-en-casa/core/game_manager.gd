@@ -69,6 +69,66 @@ const STAGES: Array[Dictionary] = [
 		"ground_horizon_color": Color(0.70, 0.15, 0.0, 1.0),
 		"sun_color": Color(1.0, 0.45, 0.10, 1.0),
 		"theme_color": Color(1.0, 0.4, 0.1, 1.0)
+	},
+	{
+		"id": "judgment_hall",
+		"name": "Sala del Juicio",
+		"scene_path": "res://battle/stage_judgment_hall.tscn",
+		"preview_path": "res://ui/character_select/stages/preview_judgment_hall.png",
+		"sky_top_color": Color(0.14, 0.08, 0.20, 1.0),
+		"sky_horizon_color": Color(0.85, 0.62, 0.22, 1.0),
+		"ground_bottom_color": Color(0.07, 0.04, 0.11, 1.0),
+		"ground_horizon_color": Color(0.55, 0.36, 0.16, 1.0),
+		"sun_color": Color(1.0, 0.88, 0.50, 1.0),
+		"theme_color": Color(1.0, 0.80, 0.25, 1.0)
+	},
+	{
+		"id": "wily_fortress",
+		"name": "Fortaleza de Wily",
+		"scene_path": "res://battle/stage_wily_fortress.tscn",
+		"preview_path": "res://ui/character_select/stages/preview_wily_fortress.png",
+		"sky_top_color": Color(0.03, 0.05, 0.14, 1.0),
+		"sky_horizon_color": Color(0.18, 0.35, 0.62, 1.0),
+		"ground_bottom_color": Color(0.02, 0.02, 0.06, 1.0),
+		"ground_horizon_color": Color(0.28, 0.10, 0.18, 1.0),
+		"sun_color": Color(0.25, 0.88, 1.0, 1.0),
+		"theme_color": Color(0.15, 0.85, 1.0, 1.0)
+	},
+	{
+		"id": "fnaf_pizzeria",
+		"name": "Freddy Fazbear's Pizza",
+		"scene_path": "res://battle/stage_fnaf_pizzeria.tscn",
+		"preview_path": "res://ui/character_select/stages/preview_fnaf_pizzeria.png",
+		"sky_top_color": Color(0.05, 0.03, 0.10, 1.0),
+		"sky_horizon_color": Color(0.32, 0.10, 0.35, 1.0),
+		"ground_bottom_color": Color(0.02, 0.01, 0.04, 1.0),
+		"ground_horizon_color": Color(0.22, 0.06, 0.18, 1.0),
+		"sun_color": Color(1.0, 0.78, 0.25, 1.0),
+		"theme_color": Color(1.0, 0.25, 0.68, 1.0)
+	},
+	{
+		"id": "orbital_elevator",
+		"name": "Ascensor Orbital",
+		"scene_path": "res://battle/stage_orbital_elevator.tscn",
+		"preview_path": "res://ui/character_select/stages/preview_orbital_elevator.png",
+		"sky_top_color": Color(0.02, 0.03, 0.08, 1.0),
+		"sky_horizon_color": Color(0.08, 0.28, 0.55, 1.0),
+		"ground_bottom_color": Color(0.01, 0.02, 0.05, 1.0),
+		"ground_horizon_color": Color(0.14, 0.16, 0.30, 1.0),
+		"sun_color": Color(1.0, 0.65, 0.25, 1.0),
+		"theme_color": Color(1.0, 0.55, 0.15, 1.0)
+	},
+	{
+		"id": "collapsing_temple",
+		"name": "Templo del Colapso",
+		"scene_path": "res://battle/stage_collapsing_temple.tscn",
+		"preview_path": "res://ui/character_select/stages/preview_collapsing_temple.png",
+		"sky_top_color": Color(0.05, 0.10, 0.10, 1.0),
+		"sky_horizon_color": Color(0.18, 0.45, 0.36, 1.0),
+		"ground_bottom_color": Color(0.03, 0.05, 0.06, 1.0),
+		"ground_horizon_color": Color(0.16, 0.28, 0.24, 1.0),
+		"sun_color": Color(0.35, 0.95, 0.70, 1.0),
+		"theme_color": Color(0.20, 0.90, 0.65, 1.0)
 	}
 ]
 

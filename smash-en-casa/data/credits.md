@@ -33,6 +33,12 @@
 ## Sans
 - **Personaje original:** Undertale por Toby Fox
 
+## Mega Man (X)
+"MegaMan X7 (X model)"
+- **Autor original:** megamanx1900
+- **Fuente original:** https://skfb.ly/6VXvY
+- **Licencia:** Creative Commons Attribution (CC-BY-4.0) (http://creativecommons.org/licenses/by/4.0/)
+
 ---
 
 # Sonidos y Música

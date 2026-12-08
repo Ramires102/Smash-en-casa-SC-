@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://characters/freddy_ssj3/freddy_ssj3.glb" id="1_freddy_glb"]
+
+[node name="freddy_ssj3" instance=ExtResource("1_freddy_glb")]

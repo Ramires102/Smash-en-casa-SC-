@@ -1,0 +1,37 @@
+{
+	"game": "Smash en Casa",
+	"version": "1.0.0",
+	"title": "Lanzamiento Inicial de Smash en Casa",
+	"date": "15/11/2026",
+	"image": "res://ui/character_select/stage_preview.png",
+	"description": "¡Bienvenidos a Smash en Casa! El juego de lucha arcade definitivo con personajes icónicos, combate ágil y multijugador local.",
+	"changes": [
+		{
+			"tag": "ROSTER INICIAL",
+			"color": "#ffd23f",
+			"items": [
+				"Luchadores disponibles: Hornet, Gogeta (SSJ & Blue), Sans, Sakuya Izayoi, Lego Batman, Miyabi y John.",
+				"Escenarios de combate dinámicos: Arena Astral, Ciudad Cyberpunk y Núcleo Volcánico.",
+				"Sistema de combate fluido con cancelación de animaciones, escudos, agarres y recuperaciones."
+			]
+		},
+		{
+			"tag": "MODOS DE JUEGO",
+			"color": "#2e6bff",
+			"items": [
+				"Modo Batalla VS: Combates de hasta 4 jugadores simultáneos con soporte de mandos Xbox y teclado.",
+				"Modo Entrenamiento: Espacio libre para practicar combos, porcentajes y mecánicas.",
+				"Tabla de Clasificación: Historial de victorias, derrotas y estadísticas por perfil."
+			]
+		},
+		{
+			"tag": "SISTEMAS Y AJUSTES",
+			"color": "#22c55e",
+			"items": [
+				"Menú completo de ajustes con configuración independiente de controles por jugador.",
+				"Soporte multilenguaje: Español, Inglés, Portugués y Japonés.",
+				"Sistema de audio procedural y banda sonora original arcade."
+			]
+		}
+	]
+}

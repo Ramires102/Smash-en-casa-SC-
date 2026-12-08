@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_dair"
+display_name = "Estaca del Karma"
+pose_style = "sans_karma_spike"
+vfx_type = "sans_karma_scythe"
 attack_name = "Karma Spike Downward"
 damage = 11.5
 base_knockback = 30.0

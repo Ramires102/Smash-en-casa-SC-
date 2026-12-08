@@ -4,19 +4,23 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Azote de Seda Posterior"
-damage = 13
-base_knockback = 12
-knockback_scaling = 75
-angle_degrees = 145
+id = "hornet_bair"
+attack_name = "Estocada Posterior"
+damage = 12.5
+base_knockback = 11.5
+knockback_scaling = 82.0
+angle_degrees = 142.0
 startup_frames = 6
 active_frames = 4
-recovery_frames = 14
+recovery_frames = 12
+faf_frame = 19
+landing_lag_frames = 9
+autocancel_before = 4
+autocancel_after = 18
 animation_name = "bair"
-vfx_type = "silk_bair_whip"
+vfx_type = "none"
 is_aerial = true
 is_special_attack = false
-silk_cost = 2
-hitbox_offset = Vector3(-1.4, 0.1, 0.0)
-hitbox_radius = 0.8
-
+silk_cost = 0
+hitbox_offset = Vector3(-1.25, 0.15, 0.0)
+hitbox_radius = 0.82

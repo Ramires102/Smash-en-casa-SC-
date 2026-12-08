@@ -1,0 +1,162 @@
+[gd_scene load_steps=14 format=3 uid="uid://stage_orbital_elevator"]
+
+[ext_resource type="Script" path="res://battle/stage_orbital_elevator.gd" id="1_orb"]
+[ext_resource type="Script" path="res://battle/ledge_point.gd" id="2_ledge"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_core"]
+size = Vector2(240, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_side"]
+size = Vector2(112, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bot"]
+size = Vector2(129, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
+size = Vector2(106, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledge"]
+size = Vector2(24, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_blast_v"]
+size = Vector2(300, 2000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_blast_h"]
+size = Vector2(2400, 300)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_orb"]
+sky_top_color = Color(0.02, 0.03, 0.08, 1)
+sky_horizon_color = Color(0.08, 0.28, 0.55, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.01, 0.02, 0.05, 1)
+ground_horizon_color = Color(0.14, 0.16, 0.30, 1)
+ground_curve = 0.14
+use_debanding = true
+
+[sub_resource type="Sky" id="Sky_orb"]
+sky_material = SubResource("ProceduralSkyMaterial_orb")
+
+[sub_resource type="Environment" id="Environment_orb"]
+background_mode = 2
+sky = SubResource("Sky_orb")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.80, 1.0, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.14
+
+[node name="Stage" type="Node3D"]
+script = ExtResource("1_orb")
+stage_name = "Ascensor Orbital"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_orb")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.35, 0.35, 0, 0.707, 0.707, -0.5, -0.61, 0.61, 8, 12, 8)
+light_color = Color(0.95, 0.97, 1.0, 1)
+light_energy = 1.45
+shadow_enabled = true
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0.43, 0, -0.43, 0.9, -4, 6, 10)
+light_color = Color(1.0, 0.65, 0.32, 1)
+light_energy = 0.55
+
+[node name="StageColliders2D" type="Node2D" parent="."]
+
+[node name="MainFloor" type="StaticBody2D" parent="StageColliders2D"]
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/MainFloor"]
+position = Vector2(0, 20)
+shape = SubResource("RectangleShape2D_core")
+
+[node name="MovingLeft" type="AnimatableBody2D" parent="StageColliders2D"]
+position = Vector2(-210, -84)
+collision_layer = 1
+collision_mask = 2
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/MovingLeft"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_side")
+one_way_collision = true
+
+[node name="MovingRight" type="AnimatableBody2D" parent="StageColliders2D"]
+position = Vector2(210, -84)
+collision_layer = 1
+collision_mask = 2
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/MovingRight"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_side")
+one_way_collision = true
+
+[node name="MovingBottom" type="AnimatableBody2D" parent="StageColliders2D"]
+position = Vector2(0, 98)
+collision_layer = 1
+collision_mask = 2
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/MovingBottom"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_bot")
+one_way_collision = true
+
+[node name="MovingTop" type="AnimatableBody2D" parent="StageColliders2D"]
+position = Vector2(0, -182)
+collision_layer = 1
+collision_mask = 2
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/MovingTop"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_top")
+one_way_collision = true
+
+[node name="LedgeLeft" type="Area2D" parent="StageColliders2D"]
+position = Vector2(-120, 0)
+collision_layer = 32
+collision_mask = 32
+script = ExtResource("2_ledge")
+ledge_direction = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/LedgeLeft"]
+position = Vector2(-6, 6)
+shape = SubResource("RectangleShape2D_ledge")
+
+[node name="LedgeRight" type="Area2D" parent="StageColliders2D"]
+position = Vector2(120, 0)
+collision_layer = 32
+collision_mask = 32
+script = ExtResource("2_ledge")
+ledge_direction = -1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StageColliders2D/LedgeRight"]
+position = Vector2(6, 6)
+shape = SubResource("RectangleShape2D_ledge")
+
+[node name="BlastZone2D" type="Area2D" parent="StageColliders2D"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="BlastLeft" type="CollisionShape2D" parent="StageColliders2D/BlastZone2D"]
+position = Vector2(-930, -50)
+shape = SubResource("RectangleShape2D_blast_v")
+
+[node name="BlastRight" type="CollisionShape2D" parent="StageColliders2D/BlastZone2D"]
+position = Vector2(930, -50)
+shape = SubResource("RectangleShape2D_blast_v")
+
+[node name="BlastTop" type="CollisionShape2D" parent="StageColliders2D/BlastZone2D"]
+position = Vector2(0, -800)
+shape = SubResource("RectangleShape2D_blast_h")
+
+[node name="BlastBottom" type="CollisionShape2D" parent="StageColliders2D/BlastZone2D"]
+position = Vector2(0, 700)
+shape = SubResource("RectangleShape2D_blast_h")

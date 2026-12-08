@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_dair"
+attack_name = "Heavy Endoskeleton Plummet"
+display_name = "Caída de Yunque Animatrónico"
+animation_name = "DownAir"
+pose_style = "fnaf_dair_heavy_plummet"
+vfx_type = "freddy_endoskeleton_plummet"
+attack_type = "aerial"
+is_special_attack = false
+damage = 14.0
+base_knockback = 16.0
+knockback_scaling = 0.70
+angle_degrees = 270.0
+startup_frames = 12
+active_frames = 20
+recovery_frames = 18
+faf_frame = 44
+hitbox_offset = Vector3(0.0, -0.9, 0.0)
+hitbox_radius = 0.85
+is_aerial = true
+is_divekick = true
+landing_lag_frames = 10

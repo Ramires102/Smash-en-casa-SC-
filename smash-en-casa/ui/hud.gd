@@ -129,6 +129,7 @@ func _setup_character_visuals() -> void:
 		var hdata: Dictionary = player_hud_data[pid]
 		var is_sakuya: bool = _player_name_contains(pid, "sakuya")
 		var is_hornet: bool = _player_name_contains(pid, "hornet")
+		var is_freddy: bool = _player_name_contains(pid, "freddy")
 
 		if is_hornet:
 			if hdata.get("special_bar"):
@@ -141,6 +142,12 @@ func _setup_character_visuals() -> void:
 			if hdata.get("special_bar"):
 				hdata["special_bar"].visible = true
 			update_special_meter(pid, 0.0, 100.0)
+		elif is_freddy:
+			if hdata.get("silk_container"):
+				hdata["silk_container"].visible = false
+			if hdata.get("special_bar"):
+				hdata["special_bar"].visible = true
+			update_special_meter(pid, 50.0, 100.0)
 		else:
 			if hdata.get("special_bar"): hdata["special_bar"].visible = false
 			if hdata.get("special_label"): hdata["special_label"].visible = false
@@ -208,8 +215,9 @@ func update_special_meter(player_id: int, current_charge: float, max_charge: flo
 
 	var is_sakuya: bool = _player_name_contains(player_id, "sakuya")
 	var is_hornet: bool = _player_name_contains(player_id, "hornet")
+	var is_freddy: bool = _player_name_contains(player_id, "freddy")
 
-	if not is_sakuya and not is_hornet:
+	if not is_sakuya and not is_hornet and not is_freddy:
 		if hdata.get("special_bar"): hdata["special_bar"].visible = false
 		if hdata.get("special_label"): hdata["special_label"].visible = false
 		if hdata.get("silk_container"): hdata["silk_container"].visible = false
@@ -231,6 +239,19 @@ func update_special_meter(player_id: int, current_charge: float, max_charge: flo
 		if hdata.get("silk_container"):
 			hdata["silk_container"].visible = false
 
+	elif is_freddy:
+		var pct: int = int(round((current_charge / maxf(1.0, max_charge)) * 100.0))
+		var is_max: bool = pct >= 100
+		label_text = "¡KI SSJ3 MÁXIMO!" if is_max else ("KI FAZBEAR: %d%%" % pct)
+		bar_color = Color(1.0, 0.85, 0.15) if is_max else Color(0.95, 0.65, 0.12)
+		if hdata.get("special_bar"):
+			hdata["special_bar"].visible = true
+			hdata["special_bar"].max_value = max_charge
+			hdata["special_bar"].value = current_charge
+			hdata["special_bar"].modulate = bar_color
+		if hdata.get("silk_container"):
+			hdata["silk_container"].visible = false
+
 	elif is_hornet:
 		if hdata.get("special_bar"):
 			hdata["special_bar"].visible = false
@@ -241,16 +262,17 @@ func update_special_meter(player_id: int, current_charge: float, max_charge: flo
 
 		var silk_int: int = int(floor(current_charge))
 		var partial_fill: float = fmod(current_charge, 1.0)
-		var hits_charged: int = int(round(partial_fill * 3.0))
+		var hits_per_charge: int = Character.SILK_HITS_PER_CHARGE
+		var hits_charged: int = int(round(partial_fill * float(hits_per_charge)))
 
-		if silk_int >= 5:
+		if silk_int >= Character.SILK_MAX:
 			label_text = "¡SEDA COMPLETA (5/5)!"
 			bar_color = Color.WHITE
 		elif hits_charged > 0:
-			label_text = "SEDA: %d / 5   [CARGA: %d/3]" % [silk_int, hits_charged]
+			label_text = "SEDA: %d / %d   [CARGA: %d/%d]" % [silk_int, Character.SILK_MAX, hits_charged, hits_per_charge]
 			bar_color = Color(1.0, 0.90, 0.95)
 		else:
-			label_text = "SEDA: %d / 5" % silk_int
+			label_text = "SEDA: %d / %d" % [silk_int, Character.SILK_MAX]
 			bar_color = Color(0.95, 0.50, 0.60)
 
 		var spools: Array = hdata.get("silk_spools", [])

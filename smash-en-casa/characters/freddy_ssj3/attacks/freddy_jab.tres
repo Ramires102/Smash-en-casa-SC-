@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_jab"
+attack_name = "Endoskeleton Claw & Bite"
+display_name = "Garra & Mordida Endo"
+animation_name = "Attack"
+pose_style = "fnaf_jab_bite"
+vfx_type = "freddy_animatronic_claw"
+attack_type = "ground"
+is_special_attack = false
+damage = 7.0
+base_knockback = 6.0
+knockback_scaling = 0.20
+angle_degrees = 35.0
+startup_frames = 5
+active_frames = 8
+recovery_frames = 12
+faf_frame = 20
+hitbox_offset = Vector3(0.9, 0.0, 0.0)
+hitbox_radius = 0.75
+is_aerial = false

@@ -5,6 +5,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_special_neutral"
+display_name = "Gaster Blaster"
+pose_style = "sans_blaster_summon"
+vfx_type = "sans_blaster_rune_halo"
 attack_name = "GASTER BLASTER BEAM"
 damage = 18.0
 base_knockback = 42.0

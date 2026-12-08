@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_fair"
+attack_name = "Mic Drop Spike"
+display_name = "Mic Drop Meteórico"
+animation_name = "ForwardAir"
+pose_style = "fnaf_fair_mic_spike"
+vfx_type = "freddy_mic_shockwave"
+attack_type = "aerial"
+is_special_attack = false
+damage = 13.0
+base_knockback = 14.0
+knockback_scaling = 0.65
+angle_degrees = 280.0
+startup_frames = 11
+active_frames = 6
+recovery_frames = 18
+faf_frame = 32
+hitbox_offset = Vector3(1.1, -0.2, 0.0)
+hitbox_radius = 0.85
+is_aerial = true

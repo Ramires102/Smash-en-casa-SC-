@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_dair"
+display_name = "Hard Knuckle"
+pose_style = "dair_meteor"
+vfx_type = "mm_hard_knuckle"
+attack_name = "Hard Knuckle Spike"
+damage = 12.5
+base_knockback = 28.0
+knockback_scaling = 90.0
+angle_degrees = 275.0
+startup_frames = 8
+active_frames = 6
+recovery_frames = 16
+animation_name = "DownAir"
+hitbox_offset = Vector3(0.15, -1.15, 0.0)
+hitbox_radius = 0.82
+is_aerial = true
+landing_lag_frames = 10

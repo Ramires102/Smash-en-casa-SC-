@@ -5,16 +5,21 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Quick Bone Tap"
-damage = 2.0
-base_knockback = 8.0
-knockback_scaling = 12.0
-angle_degrees = 25.0
-startup_frames = 2
-active_frames = 3
-recovery_frames = 6
+id = "sans_jab1"
+display_name = "Saludo de Mano"
+pose_style = "sans_bone_thrust"
+vfx_type = "sans_snap_spark"
+attack_name = "Handshake"
+damage = 3.0
+base_knockback = 4.0
+knockback_scaling = 5.0
+angle_degrees = 80.0
+startup_frames = 3
+active_frames = 4
+recovery_frames = 8
 animation_name = "AttackJab1"
-hitbox_offset = Vector3(0.8, 0.0, 0.0)
-hitbox_radius = 0.6
+hitbox_offset = Vector3(0.95, 0.0, 0.0)
+hitbox_radius = 0.72
 combo_next = ExtResource("2_next")
-combo_window_frames = 10
+combo_window_frames = 14
+combo_requires_hit = true

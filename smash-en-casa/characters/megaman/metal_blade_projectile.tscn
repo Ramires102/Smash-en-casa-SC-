@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://c_mm_metal_blade_proj"]
+
+[ext_resource type="Script" path="res://characters/megaman/metal_blade_projectile.gd" id="1_mb"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mb"]
+radius = 14.0
+
+[node name="MetalBladeProjectile" type="Area2D"]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("1_mb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_mb")
+
+[node name="Visual3D" type="Node3D" parent="."]

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_bair"
+display_name = "Slash Claw"
+pose_style = "bair_backkick"
+vfx_type = "mm_slash_claw"
+attack_name = "Slash Claw"
+damage = 12.0
+base_knockback = 28.0
+knockback_scaling = 92.0
+angle_degrees = 145.0
+startup_frames = 6
+active_frames = 4
+recovery_frames = 14
+animation_name = "BackAir"
+hitbox_offset = Vector3(-1.1, 0.15, 0.0)
+hitbox_radius = 0.85
+is_aerial = true
+landing_lag_frames = 8

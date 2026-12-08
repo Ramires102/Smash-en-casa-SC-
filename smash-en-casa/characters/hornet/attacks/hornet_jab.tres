@@ -4,19 +4,21 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Aguja & Seda Combo"
-damage = 12
-base_knockback = 8
-knockback_scaling = 40
-angle_degrees = 45
+id = "hornet_jab"
+attack_name = "Aguja Veloz (Combo)"
+damage = 4.5
+base_knockback = 6.5
+knockback_scaling = 38.0
+angle_degrees = 42.0
 startup_frames = 3
-active_frames = 12
+active_frames = 8
 recovery_frames = 8
+faf_frame = 17
+second_hit_frame = 7
 animation_name = "attack"
-vfx_type = "silk_slash_whip"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(1.1, 0.0, 0.0)
-hitbox_radius = 0.75
-
+hitbox_offset = Vector3(1.05, 0.10, 0.0)
+hitbox_radius = 0.72

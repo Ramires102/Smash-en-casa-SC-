@@ -24,9 +24,9 @@ const COMBO_WINDOW_SEC: float = 1.45
 ## Barra de carga para el Down Special (Time Stop) exclusivo de Sakuya.
 const SPECIAL_DOWN_MAX_CHARGE: float = 100.0
 
-## Sistema de Seda (Silk) exclusivo de Hornet: máximo 5 cargas, +1 cada 3 golpes.
+## Sistema de Seda (Silk) exclusivo de Hornet: máximo 5 cargas, +1 cada 2 golpes de Aguja.
 const SILK_MAX: int = 5
-const SILK_HITS_PER_CHARGE: int = 3
+const SILK_HITS_PER_CHARGE: int = 2
 
 const REQUIRED_NODE_PATHS: Array[NodePath] = [
 	NodePath("Controller"),
@@ -113,6 +113,10 @@ var silk_hit_counter: int = 0
 
 var accumulated_timestop_knockback: Vector2 = Vector2.ZERO
 var accumulated_timestop_hitstun: int = 0
+var _karma_timer: float = 0.0
+var _karma_dps: float = 0.0
+var leaf_shield_timer: float = 0.0
+var _leaf_shield_hit_cd: float = 0.0
 
 var can_act: bool = true
 var is_fast_falling: bool = false
@@ -206,6 +210,16 @@ func _physics_process(delta: float) -> void:
 			anim_controller.set_paused(_self_hitlag_remaining > 0)
 		return
 
+	if _karma_timer > 0.0 and stats != null:
+		_karma_timer = maxf(0.0, _karma_timer - delta)
+		stats.add_damage(_karma_dps * delta)
+
+	if leaf_shield_timer > 0.0:
+		leaf_shield_timer = maxf(0.0, leaf_shield_timer - delta)
+		_leaf_shield_hit_cd = maxf(0.0, _leaf_shield_hit_cd - delta)
+		if _leaf_shield_hit_cd <= 0.0:
+			_process_leaf_shield_contact()
+
 	if ledge_regrab_timer > 0.0:
 		ledge_regrab_timer -= delta
 
@@ -218,10 +232,12 @@ func _physics_process(delta: float) -> void:
 			in_defender_hitlag = state_machine.current_state._hitlag_remaining > 0
 
 	if not in_defender_hitlag:
-		if not is_on_floor():
+		if is_gravity_disabled_by_attack():
+			velocity.y = CharacterController.damp(velocity.y, 0.0, 18.0, delta)
+		elif not is_on_floor():
 			velocity.y += get_gravity_value() * delta
 			var max_fall: float = get_terminal_fall_speed()
-			if velocity.y > max_fall:
+			if velocity.y > max_fall and not in_hitstate:
 				velocity.y = max_fall
 		elif not in_hitstate:
 			# Al tocar el suelo fuera de hitstun se restauran todos los recursos aéreos
@@ -232,6 +248,21 @@ func _physics_process(delta: float) -> void:
 			ledge_regrab_timer = 0.0
 
 	move_and_slide()
+
+func is_gravity_disabled_by_attack() -> bool:
+	if state_machine == null or state_machine.current_state == null:
+		return false
+	if state_machine.current_state.name != "Attack":
+		return false
+	var atk_state: Node = state_machine.current_state
+	if not ("current_attack_data" in atk_state) or atk_state.current_attack_data == null:
+		return false
+	var atk: AttackData = atk_state.current_attack_data
+	if not atk.disable_gravity_during_active:
+		return false
+	if "frame_cursor" in atk_state and "active_end_frame" in atk_state:
+		return atk_state.frame_cursor <= atk_state.active_end_frame
+	return true
 
 func get_gravity_value() -> float:
 	return controller.get_gravity_value() if controller else (26.0 * Constants.UNIT_SIZE)
@@ -327,6 +358,9 @@ func is_special_attack_pressed() -> bool:
 		_last_consumed_was_special = true
 	return pressed
 
+func is_special_held() -> bool:
+	return current_input.special_held if can_act else false
+
 func is_shield_pressed() -> bool:
 	return current_input.shield_pressed if can_act else false
 
@@ -362,6 +396,52 @@ func is_sakuya() -> bool:
 func is_hornet() -> bool:
 	return character_data != null and character_data.character_name.to_lower().contains("hornet")
 
+func is_freddy() -> bool:
+	return character_data != null and character_data.character_name.to_lower().contains("freddy")
+
+func is_sans() -> bool:
+	return character_data != null and character_data.character_name.to_lower().contains("sans")
+
+func is_megaman() -> bool:
+	return character_data != null and character_data.character_name.to_lower().contains("mega")
+
+func activate_leaf_shield(duration: float = 4.5) -> void:
+	leaf_shield_timer = duration
+	_leaf_shield_hit_cd = 0.0
+
+func consume_leaf_shield() -> void:
+	leaf_shield_timer = 0.0
+	_leaf_shield_hit_cd = 0.0
+
+func _process_leaf_shield_contact() -> void:
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+	for ch in parent_node.get_children():
+		if ch is Character and ch != self and ch.visible:
+			if ch.global_position.distance_to(global_position) <= 44.0:
+				var hb: Hurtbox = ch.get_node_or_null("Hurtbox") as Hurtbox
+				if hb:
+					_leaf_shield_hit_cd = 0.45
+					var atk := AttackData.new()
+					atk.attack_name = "Leaf Shield"
+					atk.damage = 4.0
+					atk.base_knockback = 10.0
+					atk.knockback_scaling = 35.0
+					atk.angle_degrees = 65.0
+					var dir_sign: float = signf(ch.global_position.x - global_position.x)
+					if is_zero_approx(dir_sign):
+						dir_sign = get_facing_direction()
+					var impact: ImpactData = ImpactData.create_from_attack(
+						Hitbox.next_swing_id(), self, ch, atk, 4.0, "Leaf Shield", dir_sign
+					)
+					hb.receive_impact(impact)
+					return
+
+func apply_karma(duration: float = 1.6, dps: float = 2.5) -> void:
+	_karma_timer = maxf(_karma_timer, duration)
+	_karma_dps = maxf(_karma_dps, dps)
+
 func _reset_character_unique_meters() -> void:
 	if is_sakuya():
 		special_down_charge = 0.0
@@ -370,13 +450,16 @@ func _reset_character_unique_meters() -> void:
 		silk_count = SILK_MAX
 		silk_hit_counter = 0
 		_emit_silk_meter_changed()
+	elif is_freddy():
+		special_down_charge = 50.0
+		Events.special_meter_changed.emit(player_id, special_down_charge, SPECIAL_DOWN_MAX_CHARGE)
 	else:
 		special_down_charge = SPECIAL_DOWN_MAX_CHARGE
 
 func is_special_move(atk: AttackData) -> bool:
 	if atk == null:
 		return false
-	return atk.is_special_attack or atk.animation_name.begins_with("Special") or atk.is_time_stop
+	return atk.is_special_attack or atk.animation_name.to_lower().begins_with("special") or atk.is_time_stop
 
 func on_non_special_hit_connected(atk: AttackData) -> void:
 	# Sakuya recarga su reloj al conectar golpes normales fuera del Time Stop
@@ -384,8 +467,14 @@ func on_non_special_hit_connected(atk: AttackData) -> void:
 		var gain: float = clampf(atk.damage * 2.5, 16.0, 28.0) if atk else 20.0
 		add_special_down_charge(gain)
 
-	# Hornet regenera 1 carrete de Seda cada 3 impactos conectados
-	if is_hornet() and silk_count < SILK_MAX:
+	# Freddy Fazbear recarga su Batería de Ki SSJ3 con impactos de golpes normales y aéreos
+	if is_freddy() and not is_special_move(atk):
+		var ki_gain: float = clampf(atk.damage * 1.6, 8.0, 22.0) if atk else 12.0
+		add_special_down_charge(ki_gain)
+
+	# Hornet regenera 1 carrete de Seda cada 2 impactos de Aguja / herramientas sin costo de Seda
+	var spent_silk: bool = atk != null and atk.silk_cost > 0
+	if is_hornet() and not spent_silk and silk_count < SILK_MAX:
 		silk_hit_counter += 1
 		if silk_hit_counter >= SILK_HITS_PER_CHARGE:
 			silk_hit_counter = 0
@@ -393,7 +482,7 @@ func on_non_special_hit_connected(atk: AttackData) -> void:
 		_emit_silk_meter_changed()
 
 func add_special_down_charge(amount: float) -> void:
-	if not is_sakuya():
+	if not is_sakuya() and not is_freddy():
 		return
 	special_down_charge = clampf(special_down_charge + amount, 0.0, SPECIAL_DOWN_MAX_CHARGE)
 	Events.special_meter_changed.emit(player_id, special_down_charge, SPECIAL_DOWN_MAX_CHARGE)
@@ -403,10 +492,10 @@ func can_use_special_down() -> bool:
 		return true
 	return special_down_charge >= SPECIAL_DOWN_MAX_CHARGE
 
-func consume_special_down_charge() -> void:
-	if not is_sakuya():
+func consume_special_down_charge(amount: float = SPECIAL_DOWN_MAX_CHARGE) -> void:
+	if not is_sakuya() and not is_freddy():
 		return
-	special_down_charge = 0.0
+	special_down_charge = maxf(0.0, special_down_charge - amount)
 	Events.special_meter_changed.emit(player_id, special_down_charge, SPECIAL_DOWN_MAX_CHARGE)
 
 func consume_silk(amount: int) -> bool:
@@ -462,18 +551,23 @@ func get_current_attack() -> AttackData:
 	if next_combo_override != null and combo_window_timer > 0.0:
 		if _last_consumed_was_special and next_combo_override.animation_name.begins_with("SpecialSide"):
 			return next_combo_override
-		if not _last_consumed_was_special and next_combo_override.animation_name.begins_with("AttackNeutral"):
+		if not _last_consumed_was_special and (next_combo_override.animation_name.begins_with("AttackNeutral") or next_combo_override.animation_name.begins_with("AttackJab")):
 			return next_combo_override
 
 	return attack_controller.get_attack_data_for_input(current_input, is_on_floor(), get_facing_direction())
 
 func execute_attack(attack_data: AttackData) -> void:
-	if attack_data and attack_data.combo_next != null:
+	if attack_data and attack_data.combo_next != null and not attack_data.combo_requires_hit:
 		next_combo_override = attack_data.combo_next
 		combo_window_timer = COMBO_WINDOW_SEC
 	else:
 		next_combo_override = null
 		combo_window_timer = 0.0
+
+func unlock_combo_on_hit(attack_data: AttackData) -> void:
+	if attack_data and attack_data.combo_next != null and attack_data.combo_requires_hit:
+		next_combo_override = attack_data.combo_next
+		combo_window_timer = COMBO_WINDOW_SEC
 
 func activate_hitbox(attack_data: AttackData) -> void:
 	if attack_controller:
@@ -611,6 +705,8 @@ func reset_player(spawn_position: Vector2) -> void:
 	velocity = Vector2.ZERO
 	_self_hitlag_remaining = 0
 	is_fast_falling = false
+	leaf_shield_timer = 0.0
+	_leaf_shield_hit_cd = 0.0
 	accumulated_timestop_knockback = Vector2.ZERO
 	accumulated_timestop_hitstun = 0
 	timestop_shiver_timer = 0.0

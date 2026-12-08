@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://c_mm_crash_bomber_proj" path="res://characters/megaman/crash_bomber_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_special_side"
+display_name = "Crash Bomber"
+pose_style = "megaman_buster_aim"
+vfx_type = "mm_buster_muzzle"
+attack_name = "Crash Bomber"
+damage = 11.0
+base_knockback = 28.0
+knockback_scaling = 92.0
+angle_degrees = 45.0
+startup_frames = 7
+active_frames = 3
+recovery_frames = 15
+animation_name = "SpecialSide"
+hitbox_offset = Vector3(0.9, 0.2, 0.0)
+hitbox_radius = 0.55
+is_special_attack = true
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 7
+projectile_offset = Vector3(1.0, 0.25, 0.0)
+projectile_speed = 19.0
+projectile_lifetime = 1.8
+projectile_spread_angles = [0.0]

@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_utilt"
+display_name = "Erupción Ósea"
+pose_style = "sans_bone_surge"
+vfx_type = "sans_floor_bone_ambush"
 attack_name = "Bone Surge Anti-Air"
 damage = 7.5
 base_knockback = 32.0

@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_fair"
+display_name = "Tajo Óseo Aéreo"
+pose_style = "sans_bone_thrust"
+vfx_type = "sans_bone_jaw_crusher"
 attack_name = "Aerial Bone Cleave"
 damage = 10.0
 base_knockback = 26.0

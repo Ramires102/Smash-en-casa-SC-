@@ -28,35 +28,42 @@ static func build_card_arc(
 	portrait_viewports_out.clear()
 
 	var card_nodes: Dictionary = {}
-	var col_spacing: float = 0.36
-	var row_spacing_y: float = 0.25
-	var row_spacing_z: float = 0.04
+	var col_spacing: float = 0.34
+	var row_spacing_y: float = 0.23
+
+	# Contar columnas por fila y fila máxima para centrar dinámicamente
+	var cols_per_row: Dictionary = {}
+	var max_row: int = 0
+	for s in roster_slots:
+		var r: int = s.get("row", 0)
+		if r > max_row:
+			max_row = r
+		if not cols_per_row.has(r):
+			cols_per_row[r] = 0
+		cols_per_row[r] += 1
 
 	for i in range(roster_slots.size()):
 		var slot: Dictionary = roster_slots[i]
-		var row: int = slot["row"]
-		var col: int = slot["col"]
+		var row: int = slot.get("row", 0)
+		var col: int = slot.get("col", 0)
 
 		var card_root := Node3D.new()
 		card_root.name = "Card_" + str(slot["id"])
 
-		var px: float = 0.0
-		var py: float = (2 - row) * row_spacing_y
-		var pz: float = (row - 1) * row_spacing_z
-		var yaw: float = 0.0
-
-		if row == 0:
-			py += 0.06
-			pz -= 0.02
-		else:
-			var side: float = -1.0 if col == 0 else 1.0
-			px = side * (col_spacing * 0.5)
-			yaw = -side * 0.035
-			pz -= 0.008
+		var num_cols: int = cols_per_row.get(row, 4)
+		var col_offset: float = float(num_cols - 1) * 0.5
+		var px: float = (float(col) - col_offset) * col_spacing
+		var py: float = (float(max_row) * 0.5 - float(row)) * row_spacing_y - 0.02
+		var pz: float = -abs(px) * 0.06 - (float(max_row) * 0.5 - float(row)) * 0.02
+		var yaw: float = -(float(col) - col_offset) * 0.04
 
 		card_root.position = Vector3(px, py, pz)
 		card_root.rotation.y = yaw
 		card_root.set_meta("base_pos", card_root.position)
+
+		# Formato de tarjeta original (rectángulo horizontal 0.30 x 0.20)
+		var card_w: float = 0.30
+		var card_h: float = 0.20
 
 		# Halo luminoso trasero cuando algún cursor apunta a la carta.
 		var glow_mesh := MeshInstance3D.new()
@@ -96,15 +103,31 @@ static func build_card_arc(
 		mesh_inst.material_override = mat
 		card_root.add_child(mesh_inst)
 
-		# Nombre 3D al pie de la carta.
+		# Banda oscura semitransparente al pie de la carta para dar contraste al nombre.
+		var name_bg := MeshInstance3D.new()
+		name_bg.name = "NameBg"
+		var name_bg_quad := QuadMesh.new()
+		name_bg_quad.size = Vector2(0.30, 0.056)
+		name_bg.mesh = name_bg_quad
+		var name_bg_mat := StandardMaterial3D.new()
+		name_bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		name_bg_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		name_bg_mat.albedo_color = Color(0.03, 0.04, 0.08, 0.74)
+		name_bg.material_override = name_bg_mat
+		name_bg.position = Vector3(0.0, -0.072, 0.004)
+		card_root.add_child(name_bg)
+
+		# Nombre 3D de alta resolución al pie de la carta.
 		var label := Label3D.new()
 		label.text = slot["name"]
 		label.font = font_res
-		label.font_size = 8
-		label.outline_size = 3
-		label.outline_modulate = Color.BLACK
+		label.font_size = 64
+		label.pixel_size = 0.00060
+		label.outline_size = 16
+		label.outline_modulate = Color(0.0, 0.0, 0.0, 0.95)
 		label.modulate = Color.WHITE
-		label.line_spacing = 0.0
+		label.line_spacing = 4.0
+		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		label.position = Vector3(0.0, -0.072, 0.010)
 		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -173,7 +196,7 @@ static func create_face_portrait_viewport(slot: Dictionary, vp_parent: Node) -> 
 	holder.name = "PortraitModelHolder"
 	vp.add_child(holder)
 
-	var model: Node3D = _instantiate_character_preview_node(data, deg_to_rad(10.0))
+	var model: Node3D = _instantiate_character_preview_node(data, deg_to_rad(10.0), true)
 	holder.add_child(model)
 
 	var bg_plate := MeshInstance3D.new()
@@ -212,7 +235,7 @@ static func frame_portrait_camera(holder: Node3D, cam: Camera3D, bg_plate: MeshI
 	if head_bone != Vector3.ZERO:
 		var span_above: float = clampf((aabb.end.y - head_bone.y) * 0.32, 0.11, 0.21)
 		if cname.contains("sans"):
-			span_above = 0.14; cam_dist = 0.92
+			span_above = 0.34; cam_dist = 1.88
 		elif cname.contains("batman"):
 			span_above = 0.18; cam_dist = 1.02
 		elif cname.contains("sakuya"):
@@ -223,6 +246,10 @@ static func frame_portrait_camera(holder: Node3D, cam: Camera3D, bg_plate: MeshI
 			span_above = 0.12; cam_dist = 0.95
 		elif cname.contains("hornet"):
 			span_above = 0.12; cam_dist = 0.98
+		elif cname.contains("freddy"):
+			span_above = 0.12; cam_dist = 1.15
+		elif cname.contains("mega"):
+			span_above = 0.14; cam_dist = 1.05
 		focus_pt = Vector3(head_bone.x, head_bone.y + span_above, head_bone.z)
 	elif aabb.size.y > 0.05:
 		focus_pt = Vector3(
@@ -372,6 +399,111 @@ static func update_stage_background(stage_bg_deco: Node3D, world_environment: Wo
 			lava.position = Vector3(0, -0.2, -2.0)
 			stage_bg_deco.add_child(lava)
 
+		"judgment_hall":
+			for side_x in [-4.0, -1.6, 1.6, 4.0]:
+				var pil := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.55, 6.2, 0.55)
+				pil.mesh = box
+				var p_mat := StandardMaterial3D.new()
+				p_mat.albedo_color = Color(0.25, 0.20, 0.28)
+				pil.material_override = p_mat
+				pil.position = Vector3(side_x, 1.2, -1.8)
+				stage_bg_deco.add_child(pil)
+
+			for wx in [-2.8, 0.0, 2.8]:
+				var win := MeshInstance3D.new()
+				var w_box := BoxMesh.new()
+				w_box.size = Vector3(1.1, 3.2, 0.08)
+				win.mesh = w_box
+				var w_mat := StandardMaterial3D.new()
+				w_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				w_mat.albedo_color = Color(1.0, 0.86, 0.42)
+				win.material_override = w_mat
+				win.position = Vector3(wx, 2.2, -2.6)
+				stage_bg_deco.add_child(win)
+
+		"wily_fortress":
+			for side_x in [-3.5, 3.5]:
+				var coil := MeshInstance3D.new()
+				var cyl := CylinderMesh.new()
+				cyl.top_radius = 0.25
+				cyl.bottom_radius = 0.45
+				cyl.height = 4.5
+				coil.mesh = cyl
+				var c_mat := StandardMaterial3D.new()
+				c_mat.albedo_color = Color(0.12, 0.16, 0.24)
+				c_mat.metallic = 0.8
+				coil.material_override = c_mat
+				coil.position = Vector3(side_x, 0.8, -1.8)
+				stage_bg_deco.add_child(coil)
+
+			var ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 2.0
+			torus.outer_radius = 2.2
+			ring.mesh = torus
+			var r_mat := StandardMaterial3D.new()
+			r_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			r_mat.albedo_color = Color(0.15, 0.88, 1.0)
+			ring.material_override = r_mat
+			ring.position = Vector3(0, 2.3, -2.0)
+			ring.name = "WilyRing"
+			stage_bg_deco.add_child(ring)
+
+		"fnaf_pizzeria":
+			for side_x in [-3.4, 3.4]:
+				var curt := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(1.4, 5.5, 0.3)
+				curt.mesh = box
+				var c_mat := StandardMaterial3D.new()
+				c_mat.albedo_color = Color(0.42, 0.08, 0.55)
+				curt.material_override = c_mat
+				curt.position = Vector3(side_x, 1.5, -2.0)
+				stage_bg_deco.add_child(curt)
+
+			var star := MeshInstance3D.new()
+			var s_box := BoxMesh.new()
+			s_box.size = Vector3(0.9, 0.9, 0.2)
+			star.mesh = s_box
+			var s_mat := StandardMaterial3D.new()
+			s_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			s_mat.albedo_color = Color(1.0, 0.82, 0.18)
+			star.material_override = s_mat
+			star.position = Vector3(0, 2.5, -2.1)
+			star.rotation_degrees.z = 45.0
+			stage_bg_deco.add_child(star)
+
+		"orbital_elevator":
+			var o_ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 2.5
+			torus.outer_radius = 2.8
+			o_ring.mesh = torus
+			var o_mat := StandardMaterial3D.new()
+			o_mat.albedo_color = Color(0.75, 0.82, 0.90)
+			o_mat.metallic = 0.85
+			o_ring.material_override = o_mat
+			o_ring.position = Vector3(0, 2.2, -2.0)
+			o_ring.rotation_degrees = Vector3(25, 15, 0)
+			o_ring.name = "OrbitalRing"
+			stage_bg_deco.add_child(o_ring)
+
+		"collapsing_temple":
+			var t_ring := MeshInstance3D.new()
+			var torus := TorusMesh.new()
+			torus.inner_radius = 2.1
+			torus.outer_radius = 2.4
+			t_ring.mesh = torus
+			var t_mat := StandardMaterial3D.new()
+			t_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			t_mat.albedo_color = Color(0.20, 0.92, 0.65)
+			t_ring.material_override = t_mat
+			t_ring.position = Vector3(0, 2.3, -2.0)
+			t_ring.name = "TempleRing"
+			stage_bg_deco.add_child(t_ring)
+
 ## Instancia el modelo 3D (o prisma de Aleatorio) sobre el pedestal del jugador.
 ## Devuelve `true` si instanció un modelo de personaje (para animar su escala de entrada).
 static func populate_pedestal_model(container: Node3D, slot: Dictionary, facing_yaw: float) -> bool:
@@ -411,7 +543,7 @@ static func populate_pedestal_model(container: Node3D, slot: Dictionary, facing_
 #endregion
 
 #region Utilidades Internas de Modelos, Animación y Geometría 3D
-static func _instantiate_character_preview_node(data: CharacterData, yaw_rad: float) -> Node3D:
+static func _instantiate_character_preview_node(data: CharacterData, yaw_rad: float, static_pose: bool = false) -> Node3D:
 	if data != null and data.model_scene != null:
 		var char_root := Node3D.new()
 		char_root.name = "CharacterRoot"
@@ -435,6 +567,9 @@ static func _instantiate_character_preview_node(data: CharacterData, yaw_rad: fl
 			var anim_name: String = _find_idle_anim(ap)
 			if anim_name != "":
 				ap.play(anim_name)
+				if static_pose:
+					ap.seek(0.0, true)
+					ap.pause()
 				played_idle = true
 
 		if not played_idle and data.animation_library:
@@ -446,6 +581,9 @@ static func _instantiate_character_preview_node(data: CharacterData, yaw_rad: fl
 			var anim_name: String = _find_idle_anim(new_ap)
 			if anim_name != "":
 				new_ap.play(anim_name)
+				if static_pose:
+					new_ap.seek(0.0, true)
+					new_ap.pause()
 
 		return char_root
 

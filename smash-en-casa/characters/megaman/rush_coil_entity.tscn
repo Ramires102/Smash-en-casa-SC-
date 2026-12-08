@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://c_mm_rush_coil"]
+
+[ext_resource type="Script" path="res://characters/megaman/rush_coil_entity.gd" id="1_rush"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rush"]
+size = Vector2(36, 20)
+
+[node name="RushCoilEntity" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_rush")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_rush")
+
+[node name="Visual3D" type="Node3D" parent="."]

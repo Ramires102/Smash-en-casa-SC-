@@ -4,19 +4,20 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "hornet_utilt"
 attack_name = "Corte en Arco Ascendente"
 damage = 7.5
-base_knockback = 10
-knockback_scaling = 35
-angle_degrees = 85
+base_knockback = 9.5
+knockback_scaling = 45.0
+angle_degrees = 85.0
 startup_frames = 4
 active_frames = 5
 recovery_frames = 9
+faf_frame = 16
 animation_name = "tilt_up"
-vfx_type = "silk_slash_up"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(0.3, 0.85, 0.0)
+hitbox_offset = Vector3(0.25, 0.95, 0.0)
 hitbox_radius = 0.85
-

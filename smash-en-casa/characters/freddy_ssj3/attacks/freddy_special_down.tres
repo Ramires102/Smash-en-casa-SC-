@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_special_down"
+attack_name = "Toreador March & Ki Overclock"
+display_name = "Marcha Toreador & Overclock"
+animation_name = "SpecialDown"
+pose_style = "fnaf_toreador_stance"
+vfx_type = "stardust_orb"
+attack_type = "special"
+is_special_attack = true
+damage = 10.0
+base_knockback = 16.0
+knockback_scaling = 0.50
+angle_degrees = 45.0
+startup_frames = 10
+active_frames = 20
+recovery_frames = 16
+faf_frame = 44
+hitbox_offset = Vector3(0.0, 0.0, 0.0)
+hitbox_radius = 1.35
+is_aerial = false

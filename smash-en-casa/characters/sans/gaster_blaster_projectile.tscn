@@ -6,7 +6,7 @@
 [ext_resource type="ArrayMesh" path="res://characters/sans/gaster_blaster_jaw.tres" id="4_jaw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_laser"]
-size = Vector2(520, 40)
+size = Vector2(448, 42)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skull"]
 albedo_texture = ExtResource("2_tex")
@@ -29,7 +29,7 @@ emission_energy_multiplier = 6.0
 [sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
 top_radius = 0.45
 bottom_radius = 0.45
-height = 10.4
+height = 16.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
 transparency = 1
@@ -45,7 +45,7 @@ monitoring = false
 script = ExtResource("1_proj")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(260, 0)
+position = Vector2(224, 0)
 shape = SubResource("RectangleShape2D_laser")
 disabled = true
 
@@ -71,7 +71,7 @@ material_override = SubResource("StandardMaterial3D_core")
 mesh = SubResource("SphereMesh_core")
 
 [node name="LaserBeam" type="MeshInstance3D" parent="Visual3D"]
-transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 5.2, 0, 0)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 8.0, 0, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_beam")
 mesh = SubResource("CylinderMesh_beam")

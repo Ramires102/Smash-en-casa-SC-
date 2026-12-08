@@ -89,6 +89,8 @@ extends Resource
 @export_group("Combos & Follow-ups")
 @export var combo_next: AttackData = null
 @export var combo_window_frames: int = 35
+@export var combo_requires_hit: bool = false
+@export var pull_defender_to_attacker: bool = false
 @export var auto_followup_on_hit: AttackData = null
 @export var auto_followup_always: bool = false
 #endregion

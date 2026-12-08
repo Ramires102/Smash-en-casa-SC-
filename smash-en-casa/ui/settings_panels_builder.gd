@@ -9,11 +9,14 @@
 class_name SettingsPanelsBuilder
 extends RefCounted
 
-#region Estado Interno de Audio y Créditos
+#region Estado Interno de Audio, Idioma y Créditos
 var _audio_sliders: Dictionary = {}
 var _audio_labels: Dictionary = {}
 var _audio_mutes: Dictionary = {}
 var _credits_rich_label: RichTextLabel = null
+var _patches_rich_label: RichTextLabel = null
+var _language_option_button: OptionButton = null
+var _lang_preview_labels: Dictionary = {}
 #endregion
 
 #region Componentes Reutilizables Estilo Yuzu
@@ -287,6 +290,180 @@ func _on_audio_reset_defaults(status_callback: Callable) -> void:
 		status_callback.call("Audio restablecido a valores predeterminados")
 #endregion
 
+#region Construcción del Panel de Idioma (Localization)
+func build_language_view(action_btn_factory: Callable, status_callback: Callable) -> Control:
+	var margin := _create_section_margin()
+	var panel := _create_section_panel()
+	margin.add_child(panel)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
+
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 16)
+	scroll.add_child(vbox)
+
+	# Encabezado superior
+	var header_hbox := HBoxContainer.new()
+	vbox.add_child(header_hbox)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(title_vbox)
+
+	var hdr_lbl := Label.new()
+	hdr_lbl.text = "Selección de Idioma / Language Selection"
+	hdr_lbl.add_theme_font_size_override("font_size", 14)
+	hdr_lbl.add_theme_color_override("font_color", Color(0.24, 0.68, 0.91))
+	title_vbox.add_child(hdr_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Selecciona el idioma del juego desde el menú desplegable. El cambio se aplica en el acto."
+	sub_lbl.add_theme_font_size_override("font_size", 11)
+	sub_lbl.add_theme_color_override("font_color", Color(0.60, 0.64, 0.70))
+	title_vbox.add_child(sub_lbl)
+
+	var reset_sys_btn: Button = action_btn_factory.call("🔄  Idioma del Sistema", Vector2(170, 26))
+	reset_sys_btn.pressed.connect(func() -> void:
+		var sys_lang: String = OS.get_locale_language().to_lower()
+		_set_language_from_code(sys_lang, status_callback)
+	)
+	header_hbox.add_child(reset_sys_btn)
+
+	vbox.add_child(HSeparator.new())
+
+	# Tarjeta principal con el selector desplegable (OptionButton)
+	var dropdown_panel := PanelContainer.new()
+	dropdown_panel.add_theme_stylebox_override(
+		"panel", UIThemeUtils.make_stylebox(Color(0.14, 0.15, 0.18, 1.0), Color(0.25, 0.27, 0.30, 1.0), 1, 4, 18.0, 16.0)
+	)
+	vbox.add_child(dropdown_panel)
+
+	var drop_vbox := VBoxContainer.new()
+	drop_vbox.add_theme_constant_override("separation", 10)
+	dropdown_panel.add_child(drop_vbox)
+
+	var drop_label := Label.new()
+	drop_label.text = "🌐  Idioma del Juego (Language):"
+	drop_label.add_theme_font_size_override("font_size", 13)
+	drop_label.add_theme_color_override("font_color", Color(0.92, 0.94, 0.96))
+	drop_vbox.add_child(drop_label)
+
+	var drop_row := HBoxContainer.new()
+	drop_row.add_theme_constant_override("separation", 12)
+	drop_vbox.add_child(drop_row)
+
+	_language_option_button = OptionButton.new()
+	_language_option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_language_option_button.custom_minimum_size = Vector2(300, 34)
+	_language_option_button.focus_mode = Control.FOCUS_NONE
+	_language_option_button.add_theme_font_size_override("font_size", 12)
+
+	var languages: Array[Dictionary] = LocalizationService.get_supported_languages()
+	var current_loc: String = LocalizationService.get_current_language()
+	var selected_idx: int = 0
+
+	for i in range(languages.size()):
+		var l: Dictionary = languages[i]
+		var item_text: String = "%s  %s  (%s)" % [l.get("flag", "🌐"), l.get("native_name", ""), l.get("name", "")]
+		_language_option_button.add_item(item_text, i)
+		_language_option_button.set_item_metadata(i, l.get("code", "es"))
+		if l.get("code", "") == current_loc:
+			selected_idx = i
+
+	_language_option_button.selected = selected_idx
+	_language_option_button.item_selected.connect(func(idx: int) -> void:
+		var code: String = str(_language_option_button.get_item_metadata(idx))
+		_set_language_from_code(code, status_callback)
+	)
+	drop_row.add_child(_language_option_button)
+
+	var hint_lbl := Label.new()
+	hint_lbl.text = "💡 Todos los textos, botones y menús del juego se traducirán instantáneamente."
+	hint_lbl.add_theme_font_size_override("font_size", 10)
+	hint_lbl.add_theme_color_override("font_color", Color(0.55, 0.60, 0.68))
+	drop_vbox.add_child(hint_lbl)
+
+	vbox.add_child(HSeparator.new())
+
+	# Previsualización en vivo de los textos traducidos
+	vbox.add_child(_create_language_preview_box())
+	_update_language_preview(current_loc)
+
+	return margin
+
+func _set_language_from_code(code: String, status_callback: Callable) -> void:
+	LocalizationService.set_language(code, true)
+	var active_loc: String = LocalizationService.get_current_language()
+
+	if is_instance_valid(_language_option_button):
+		var count: int = _language_option_button.item_count
+		for i in range(count):
+			if str(_language_option_button.get_item_metadata(i)) == active_loc:
+				_language_option_button.selected = i
+				break
+
+	_update_language_preview(active_loc)
+
+	if status_callback.is_valid():
+		var info: Dictionary = LocalizationService.get_language_info(active_loc)
+		status_callback.call("Idioma cambiado a %s %s" % [info.get("flag", ""), info.get("native_name", active_loc)])
+
+func _create_language_preview_box() -> PanelContainer:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override(
+		"panel", UIThemeUtils.make_stylebox(Color(0.10, 0.11, 0.13, 1.0), Color(0.20, 0.22, 0.25, 1.0), 1, 3, 14.0, 10.0)
+	)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	box.add_child(vbox)
+
+	var p_hdr := Label.new()
+	p_hdr.text = "👁️  Previsualización de Textos Traducidos"
+	p_hdr.add_theme_font_size_override("font_size", 11)
+	p_hdr.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92))
+	vbox.add_child(p_hdr)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 4)
+	vbox.add_child(grid)
+
+	_lang_preview_labels.clear()
+	var preview_keys: Array[Array] = [
+		["MENU_VS", "Menú Principal:"],
+		["MENU_TRAINING", "Modo Práctica:"],
+		["PAUSE_TITLE", "Menú de Pausa:"],
+		["VICTORY_TITLE", "Pantalla Final:"]
+	]
+
+	for item in preview_keys:
+		var k_lbl := Label.new()
+		k_lbl.text = item[1]
+		k_lbl.add_theme_font_size_override("font_size", 10)
+		k_lbl.add_theme_color_override("font_color", Color(0.50, 0.55, 0.62))
+		grid.add_child(k_lbl)
+
+		var val_lbl := Label.new()
+		val_lbl.text = LocalizationService.tr_text(item[0])
+		val_lbl.add_theme_font_size_override("font_size", 10)
+		val_lbl.add_theme_color_override("font_color", Color(0.28, 0.82, 0.45))
+		grid.add_child(val_lbl)
+		_lang_preview_labels[item[0]] = val_lbl
+
+	return box
+
+func _update_language_preview(locale: String) -> void:
+	for key in _lang_preview_labels:
+		var lbl: Label = _lang_preview_labels[key]
+		if lbl:
+			lbl.text = LocalizationService.tr_text(key)
+#endregion
+
 #region Construcción del Panel de Créditos (Markdown)
 func build_credits_view(action_btn_factory: Callable, status_callback: Callable) -> Control:
 	var margin := _create_section_margin()
@@ -361,6 +538,106 @@ func load_and_display_credits(status_callback: Callable) -> void:
 	_credits_rich_label.text = UIThemeUtils.markdown_to_bbcode(content)
 	if status_callback.is_valid():
 		status_callback.call("Créditos actualizados desde data/credits.md")
+
+#region Construcción del Panel de Parches y Novedades (Markdown)
+func build_patches_view(action_btn_factory: Callable, status_callback: Callable, parent_dialog: Control = null) -> Control:
+	var margin := _create_section_margin()
+	var panel := _create_section_panel()
+	margin.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var top_h := HBoxContainer.new()
+	vbox.add_child(top_h)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_h.add_child(title_vbox)
+
+	var h_lbl := Label.new()
+	h_lbl.text = "Historial Completo de Parches y Actualizaciones"
+	h_lbl.add_theme_font_size_override("font_size", 14)
+	h_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	title_vbox.add_child(h_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Carpeta de notas de parche: res://patches/  •  Archivo: data/patch_notes.md"
+	sub_lbl.add_theme_font_size_override("font_size", 11)
+	sub_lbl.add_theme_color_override("font_color", Color(0.55, 0.58, 0.63))
+	title_vbox.add_child(sub_lbl)
+
+	var card_btn: Button = action_btn_factory.call("👁️  Ver en Tarjeta", Vector2(130, 26))
+	card_btn.pressed.connect(func() -> void:
+		_open_patch_card_preview(parent_dialog)
+	)
+	top_h.add_child(card_btn)
+
+	var reload_btn: Button = action_btn_factory.call("🔄  Recargar", Vector2(100, 26))
+	reload_btn.pressed.connect(func() -> void:
+		PatchManager.reload_patches()
+		load_and_display_patches(status_callback)
+	)
+	top_h.add_child(reload_btn)
+
+	var text_panel := PanelContainer.new()
+	text_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text_panel.add_theme_stylebox_override(
+		"panel", UIThemeUtils.make_stylebox(Color(0.12, 0.13, 0.15, 1.0), Color(0.24, 0.26, 0.28, 1.0), 1, 3, 16.0, 14.0)
+	)
+	vbox.add_child(text_panel)
+
+	_patches_rich_label = RichTextLabel.new()
+	_patches_rich_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_patches_rich_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_patches_rich_label.bbcode_enabled = true
+	_patches_rich_label.selection_enabled = false
+	_patches_rich_label.scroll_following = false
+	text_panel.add_child(_patches_rich_label)
+
+	load_and_display_patches(Callable())
+	return margin
+
+func load_and_display_patches(status_callback: Callable) -> void:
+	if not _patches_rich_label:
+		return
+
+	var content: String = ""
+	for path in ["res://data/patch_notes.md", "data/patch_notes.md", "res://PATCH_NOTES.md"]:
+		if FileAccess.file_exists(path):
+			var f := FileAccess.open(path, FileAccess.READ)
+			if f:
+				content = f.get_as_text()
+				f.close()
+				break
+
+	if content == "":
+		_patches_rich_label.text = "[color=#e06c75]No se pudo cargar el archivo data/patch_notes.md. Agrega parches en res://patches/[/color]"
+		return
+
+	_patches_rich_label.text = UIThemeUtils.markdown_to_bbcode(content)
+	if status_callback.is_valid():
+		status_callback.call("Parches actualizados desde data/patch_notes.md")
+
+func _open_patch_card_preview(parent_dialog: Control) -> void:
+	var popup_scene: PackedScene = load("res://ui/patch_notes_popup.tscn")
+	if not popup_scene:
+		return
+	var popup: Control = popup_scene.instantiate()
+	var latest: Dictionary = PatchManager.get_latest_patch()
+	if not latest.is_empty():
+		popup.setup_patch(latest)
+	if parent_dialog and is_instance_valid(parent_dialog):
+		parent_dialog.add_child(popup)
+	else:
+		var root: Node = Engine.get_main_loop().get_root() if Engine.has_singleton("Engine") else null
+		if root:
+			root.add_child(popup)
+#endregion
 
 func _create_section_margin() -> MarginContainer:
 	var margin := MarginContainer.new()

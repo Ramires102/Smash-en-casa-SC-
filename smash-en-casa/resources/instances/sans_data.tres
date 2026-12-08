@@ -27,6 +27,6 @@ character_color = Color(0.2, 0.6, 1, 1)
 logo_texture = ExtResource("5_logo")
 model_scene = ExtResource("3_scene")
 model_offset = Vector3(0, -0.9, 0)
-model_scale = 0.0003
+model_scale = 0.00038
 animation_library = ExtResource("4_animlib")
 moveset = ExtResource("2_mset")

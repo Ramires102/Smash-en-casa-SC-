@@ -16,3 +16,4 @@ animation_name = "SpecialUp"
 is_aerial = true
 hitbox_offset = Vector3(0.2, 0.8, 0.0)
 hitbox_radius = 0.7
+vfx_type = "none"

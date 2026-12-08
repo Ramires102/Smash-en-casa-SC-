@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_uair"
+attack_name = "Chica Voice Box Sonic Scream"
+display_name = "Chillido Sónico Ascendente"
+animation_name = "UpAir"
+pose_style = "fnaf_uair_screamer"
+vfx_type = "freddy_sonic_screech"
+attack_type = "aerial"
+is_special_attack = false
+damage = 11.0
+base_knockback = 13.5
+knockback_scaling = 0.52
+angle_degrees = 90.0
+startup_frames = 7
+active_frames = 8
+recovery_frames = 14
+faf_frame = 26
+hitbox_offset = Vector3(0.0, 1.35, 0.0)
+hitbox_radius = 0.90
+is_aerial = true

@@ -1,0 +1,45 @@
+{
+	"game": "Smash en Casa",
+	"version": "1.1.0",
+	"title": "La Llegada de Freddy Fazbear SSJ3 y el Ki Fazbear",
+	"date": "23/11/2026",
+	"image": "res://assets/logos/logo_freddy.png",
+	"description": "¡Un nuevo retador legendario entra a la arena combinando el poder saiyajin con el terror animatrónico de Freddy Fazbear!",
+	"changes": [
+		{
+			"tag": "NUEVO LUCHADOR: FREDDY FAZBEAR SSJ3",
+			"color": "#ffd23f",
+			"items": [
+				"Nuevo personaje jugable: Freddy Fazbear en fase Super Saiyajin 3.",
+				"Modelo 3D híbrido exclusivo con esqueleto animatrónico de 12 huesos y melena dorada saiyajin.",
+				"Retrato 2D oficial e insignia de combate en la pantalla de selección de personajes."
+			]
+		},
+		{
+			"tag": "MOVESET TEMÁTICO DE FNAF Y DRAGON BALL",
+			"color": "#ff3d5a",
+			"items": [
+				"Ataques Normales: Endoskeleton Claw & Bite (Jab), Golden Mic Slam (Forward Tilt), Top Hat Pop (Up Tilt) y The Scooper (Down Tilt).",
+				"Ataques Aéreos: Static Jumpscare Glitch (Nair), Mic Drop Spike (Fair), Springlock Snap (Bair), Chica Voice Box Sonic Scream (Uair) y Heavy Endoskeleton Plummet (Dair).",
+				"Especiales Legendarios: Pizza Wheel Áureo (Neutral B), Lanzamiento de Micrófono con Ki (Side B), Haywire Static Warp (Up B) y Toreador March & Ki Overclock (Down B)."
+			]
+		},
+		{
+			"tag": "SISTEMA EXCLUSIVO DE KI FAZBEAR",
+			"color": "#2e6bff",
+			"items": [
+				"Nueva mecánica de Ki Fazbear: Carga energía presionando Abajo Especial (Toreador March) o asestando golpes.",
+				"Barra de Ki dedicada en el HUD de combate con efectos visuales dinámicos al alcanzar el 100% (¡KI SSJ3 MÁXIMO!)."
+			]
+		},
+		{
+			"tag": "NUEVO SISTEMA DE PARCHES Y AJUSTES",
+			"color": "#22c55e",
+			"items": [
+				"Ventana emergente de novedades al actualizar el juego con diseño arcade y Smash.",
+				"Pestaña de Notas de Parche añadida al menú de Ajustes para consultar todo el historial.",
+				"Generación automática del archivo histórico Markdown para jugadores y desarrolladores."
+			]
+		}
+	]
+}

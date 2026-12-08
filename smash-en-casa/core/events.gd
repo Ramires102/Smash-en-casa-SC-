@@ -28,6 +28,10 @@ signal time_freeze_requested(duration_sec: float, instigator: Node)
 signal time_stop_started(duration_sec: float, instigator: Node)
 @warning_ignore("unused_signal")
 signal time_stop_ended
+
+## Notificación de cambio de idioma global
+@warning_ignore("unused_signal")
+signal language_changed(new_locale: String)
 #endregion
 
 #region Estado Global de Detención del Tiempo (Time Stop)

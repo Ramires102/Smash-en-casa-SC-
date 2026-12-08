@@ -4,19 +4,21 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Voltereta Estocada Smash"
-damage = 17
-base_knockback = 16
-knockback_scaling = 85
-angle_degrees = 42
-startup_frames = 11
+id = "hornet_fsmash"
+attack_name = "Estocada Carmesí ¡Adeeno!"
+damage = 16.5
+base_knockback = 13.5
+knockback_scaling = 92.0
+angle_degrees = 38.0
+startup_frames = 10
 active_frames = 5
-recovery_frames = 20
+recovery_frames = 18
 animation_name = "smash_side"
-vfx_type = "silk_fsmash"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(1.25, 0.20, 0.0)
-hitbox_radius = 0.85
-
+hitbox_offset = Vector3(1.40, 0.15, 0.0)
+hitbox_radius = 0.88
+self_impulse = Vector2(5.2, 0.0)
+self_impulse_frame = 8

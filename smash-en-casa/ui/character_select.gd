@@ -54,6 +54,9 @@ const FALLBACK_UNLOCK_KEYS: Dictionary = {
 @export var john_data: CharacterData = preload("res://resources/instances/john_placeholder_data.tres")
 @export var miyabi_data: CharacterData = preload("res://resources/instances/miyabi_data.tres")
 @export var hornet_data: CharacterData = preload("res://resources/instances/hornet_data.tres")
+@export var freddy_ssj3_data: CharacterData = preload("res://resources/instances/freddy_ssj3_data.tres")
+@export var sans_data: CharacterData = preload("res://resources/instances/sans_data.tres")
+@export var megaman_data: CharacterData = preload("res://resources/instances/megaman_data.tres")
 #endregion
 
 #region Referencias de Escena y Estado de los 4 Jugadores
@@ -196,23 +199,38 @@ func _init_roster() -> void:
 		},
 		{
 			"id": "gogeta", "name": "GOGETA", "sub": "GUERRERO DE FUSIÓN", "data": gogeta_data,
-			"row": 2, "col": 0, "tex_path": "res://ui/character_select/portraits/gogeta.png",
+			"row": 1, "col": 2, "tex_path": "res://ui/character_select/portraits/gogeta.png",
 			"color": Color(0.25, 0.65, 1.0)
 		},
 		{
 			"id": "john", "name": "JOHN\nPLACEHOLDER", "sub": "MANIQUÍ DE ENTRENAMIENTO", "data": john_data,
-			"row": 2, "col": 1, "tex_path": "res://ui/character_select/portraits/john.png",
+			"row": 1, "col": 3, "tex_path": "res://ui/character_select/portraits/john.png",
 			"color": Color(0.4, 0.85, 0.95)
 		},
 		{
-			"id": "miyabi", "name": "MIYABI\nHOSHIMI", "sub": "MAESTRA DE LA ESPADA", "data": miyabi_data,
-			"row": 3, "col": 1, "tex_path": "res://ui/character_select/portraits/miyabi.png",
-			"color": Color(0.85, 0.2, 0.35)
+			"id": "megaman", "name": "MEGA\nMAN", "sub": "EL BOMBARDERO AZUL", "data": megaman_data,
+			"row": 1, "col": 4, "tex_path": "res://ui/character_select/portraits/megaman.png",
+			"color": Color(0.15, 0.65, 1.0)
 		},
 		{
 			"id": "hornet", "name": "HORNET", "sub": "PROTECTORA DE HALLOWNEST", "data": hornet_data,
-			"row": 3, "col": 0, "tex_path": "res://ui/character_select/portraits/hornet.png",
+			"row": 2, "col": 0, "tex_path": "res://ui/character_select/portraits/hornet.png",
 			"color": Color(0.9, 0.15, 0.22)
+		},
+		{
+			"id": "miyabi", "name": "MIYABI\nHOSHIMI", "sub": "MAESTRA DE LA ESPADA", "data": miyabi_data,
+			"row": 2, "col": 1, "tex_path": "res://ui/character_select/portraits/miyabi.png",
+			"color": Color(0.85, 0.2, 0.35)
+		},
+		{
+			"id": "freddy_ssj3", "name": "FREDDY\nSSJ3", "sub": "PESADILLA SAIYAJIN", "data": freddy_ssj3_data,
+			"row": 2, "col": 2, "tex_path": "res://ui/character_select/portraits/freddy_ssj3.png",
+			"color": Color(1.0, 0.78, 0.15)
+		},
+		{
+			"id": "sans", "name": "SANS", "sub": "EL JUEZ DEL SUBSUELO", "data": sans_data,
+			"row": 2, "col": 3, "tex_path": "res://ui/character_select/portraits/sans.png",
+			"color": Color(0.25, 0.72, 1.0)
 		}
 	]
 
@@ -572,31 +590,48 @@ func _navigate_player(player_id: int, dir: Vector2i) -> void:
 		_update_player_selection(player_id, next_idx)
 
 func _calc_grid_step(curr_idx: int, dir: Vector2i) -> int:
-	match curr_idx:
-		0: # Aleatorio (fila 0, centro)
-			if dir.y > 0: return 1
-		1: # Lego Batman (fila 1, izq)
-			if dir.x > 0: return 2
-			elif dir.y < 0: return 0
-			elif dir.y > 0: return 3
-		2: # Sakuya (fila 1, der)
-			if dir.x < 0: return 1
-			elif dir.y < 0: return 0
-			elif dir.y > 0: return 4
-		3: # Gogeta (fila 2, izq)
-			if dir.x > 0: return 4
-			elif dir.y < 0: return 1
-			elif dir.y > 0: return 6
-		4: # John (fila 2, der)
-			if dir.x < 0: return 3
-			elif dir.y < 0: return 2
-			elif dir.y > 0: return 5
-		5: # Miyabi (fila 3, der)
-			if dir.y < 0: return 4
-			elif dir.x < 0: return 6
-		6: # Hornet (fila 3, izq)
-			if dir.y < 0: return 3
-			elif dir.x > 0: return 5
+	if curr_idx < 0 or curr_idx >= roster_slots.size():
+		return curr_idx
+	var curr_slot: Dictionary = roster_slots[curr_idx]
+	var curr_row: int = curr_slot.get("row", 0)
+	var curr_col: int = curr_slot.get("col", 0)
+
+	if dir.x != 0:
+		var best_idx: int = curr_idx
+		var best_dist: int = 999
+		for i in range(roster_slots.size()):
+			var s: Dictionary = roster_slots[i]
+			if s.get("row", 0) == curr_row:
+				var diff: int = (s.get("col", 0) - curr_col) * dir.x
+				if diff > 0 and diff < best_dist:
+					best_dist = diff
+					best_idx = i
+		if best_idx == curr_idx:
+			var max_dist: int = -1
+			var wrap_idx: int = curr_idx
+			for i in range(roster_slots.size()):
+				var s: Dictionary = roster_slots[i]
+				if s.get("row", 0) == curr_row:
+					var diff: int = (curr_col - s.get("col", 0)) * dir.x
+					if diff > max_dist:
+						max_dist = diff
+						wrap_idx = i
+			return wrap_idx
+		return best_idx
+
+	if dir.y != 0:
+		var target_row: int = curr_row + dir.y
+		var best_idx: int = curr_idx
+		var min_col_diff: float = 999.0
+		for i in range(roster_slots.size()):
+			var s: Dictionary = roster_slots[i]
+			if s.get("row", 0) == target_row:
+				var diff: float = absf(float(s.get("col", 0) - curr_col))
+				if diff < min_col_diff:
+					min_col_diff = diff
+					best_idx = i
+		return best_idx
+
 	return curr_idx
 
 func _on_card_input_event(_camera: Node, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_idx: int, slot_idx: int) -> void:
@@ -855,7 +890,10 @@ func _resolve_slot_selection(slot_idx: int) -> CharacterData:
 		gogeta_data,
 		john_data,
 		miyabi_data,
-		hornet_data
+		hornet_data,
+		freddy_ssj3_data,
+		sans_data,
+		megaman_data
 	]
 	playable.shuffle()
 	return playable[0]

@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_special_up"
+display_name = "Atajo (Shortcut)"
+pose_style = "sans_shortcut_snap"
+vfx_type = "sans_shortcut_glitch"
 attack_name = "Shortcut Teleport Recovery"
 damage = 6.0
 base_knockback = 20.0

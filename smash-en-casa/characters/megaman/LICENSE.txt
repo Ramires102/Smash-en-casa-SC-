@@ -1,0 +1,11 @@
+Model Information:
+* title:	MegaMan X7 (X model)
+* source:	https://sketchfab.com/3d-models/megaman-x7-x-model-c4076c24a9c7400fa61f49885a1b7941
+* author:	megamanx1900 (https://sketchfab.com/megamanx1900)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "MegaMan X7 (X model)" (https://sketchfab.com/3d-models/megaman-x7-x-model-c4076c24a9c7400fa61f49885a1b7941) by megamanx1900 (https://sketchfab.com/megamanx1900) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

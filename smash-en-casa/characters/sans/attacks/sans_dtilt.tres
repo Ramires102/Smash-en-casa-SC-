@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_dtilt"
+display_name = "Barrido Azul"
+pose_style = "sans_blue_sweep"
+vfx_type = "sans_blue_stop_wave"
 attack_name = "Low Blue Sweep"
 damage = 6.5
 base_knockback = 18.0

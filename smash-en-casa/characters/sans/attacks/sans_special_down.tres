@@ -1,21 +1,30 @@
-[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://c_sans_bone_wall_proj" path="res://characters/sans/bone_wall_projectile.tscn" id="2_wall"]
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "BAD TIME: Blue Soul Lock"
-damage = 14.0
-base_knockback = 38.0
-knockback_scaling = 105.0
-angle_degrees = 45.0
+id = "sans_special_down"
+display_name = "Muro de Huesos"
+pose_style = "sans_blue_soul_slam"
+vfx_type = "sans_blue_soul_cage"
+attack_name = "Screen-Height Bone Wall"
+damage = 11.0
+base_knockback = 24.0
+knockback_scaling = 85.0
+angle_degrees = 42.0
 startup_frames = 8
 active_frames = 6
-recovery_frames = 20
+recovery_frames = 18
 animation_name = "SpecialDown"
 hitbox_offset = Vector3(0.0, 0.2, 0.0)
-hitbox_radius = 1.3
+hitbox_radius = 0.65
 is_special_attack = true
-is_time_stop = true
-time_stop_duration_sec = 2.2
-time_stop_frame = 8
+is_time_stop = false
+spawns_projectile = true
+projectile_scene = ExtResource("2_wall")
+projectile_spawn_frame = 8
+projectile_speed = 14.0
+projectile_lifetime = 2.0
+projectile_spread_angles = [0.0]

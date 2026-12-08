@@ -4,6 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_stilt"
+display_name = "Lanza de Hueso"
+pose_style = "sans_bone_thrust"
+vfx_type = "sans_giant_bone_bat"
 attack_name = "Bone Thrust"
 damage = 8.0
 base_knockback = 24.0

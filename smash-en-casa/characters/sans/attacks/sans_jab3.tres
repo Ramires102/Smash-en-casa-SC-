@@ -4,18 +4,22 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "Bone Barrage Finisher"
-damage = 5.0
-base_knockback = 30.0
-knockback_scaling = 65.0
-angle_degrees = 38.0
-startup_frames = 3
-active_frames = 4
-recovery_frames = 12
+id = "sans_jab3"
+display_name = "Azote Óseo"
+pose_style = "sans_bone_thrust"
+vfx_type = "sans_bone_gatling"
+attack_name = "Downward Bone Slam"
+damage = 6.5
+base_knockback = 20.0
+knockback_scaling = 75.0
+angle_degrees = 275.0
+startup_frames = 4
+active_frames = 5
+recovery_frames = 22
+faf_frame = 0
 animation_name = "AttackJab3"
-hitbox_offset = Vector3(1.1, 0.0, 0.0)
-hitbox_radius = 0.75
+hitbox_offset = Vector3(1.15, 0.0, 0.0)
+hitbox_radius = 0.85
 combo_next = null
 combo_window_frames = 0
-self_impulse = Vector3(1.8, 0.0, 0.0)
-self_impulse_frame = 3
+pull_defender_to_attacker = false

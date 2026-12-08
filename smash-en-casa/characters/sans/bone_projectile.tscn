@@ -27,6 +27,6 @@ shape = SubResource("CapsuleShape2D_bone")
 [node name="BoneSpinner" type="Node3D" parent="Visual3D"]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Visual3D/BoneSpinner"]
-transform = Transform3D(0.012, 0, 0, 0, 0.012, 0, 0, 0, 0.012, -0.024, -0.564, 1.186)
+transform = Transform3D(0.0085, 0, 0, 0, 0.0085, 0, 0, 0, 0.0085, -0.017, -0.4, 0.84)
 material_override = SubResource("StandardMaterial3D_bone")
 mesh = ExtResource("2_mesh")

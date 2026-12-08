@@ -22,10 +22,12 @@ config/icon="res://icon.svg"
 [autoload]
 
 Events="*res://core/events.gd"
+LocalizationManager="*res://core/localization_manager.gd"
 GameManager="*res://core/game_manager.gd"
 AudioManager="*res://core/audio_manager.gd"
 InputManager="*res://core/input_manager.gd"
 ProfileManager="*res://core/profile_manager.gd"
+PatchManager="*res://core/patch_manager.gd"
 
 [display]
 

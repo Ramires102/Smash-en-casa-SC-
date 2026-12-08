@@ -5,6 +5,10 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "sans_special_side"
+display_name = "Oleada de Huesos"
+pose_style = "sans_bone_thrust"
+vfx_type = "sans_bone_portal_rift"
 attack_name = "Bone Barrage Wave"
 damage = 4.5
 base_knockback = 14.0

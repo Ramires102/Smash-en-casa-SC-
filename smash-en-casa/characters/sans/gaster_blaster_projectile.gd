@@ -29,6 +29,7 @@ var _exit_timer: float = 0.0
 
 #region Inicialización
 func _ready() -> void:
+	destroy_on_hit = false
 	super._ready()
 	if laser_shape:
 		laser_shape.disabled = true
@@ -141,5 +142,8 @@ func _finish_blast() -> void:
 func _sync_visual() -> void:
 	if visual_3d:
 		visual_3d.position = Utils.pos_2d_to_3d(global_position)
-		visual_3d.rotation.z = -rotation
+		if cos(rotation) < 0.0:
+			visual_3d.rotation = Vector3(0.0, PI, rotation - PI)
+		else:
+			visual_3d.rotation = Vector3(0.0, 0.0, -rotation)
 #endregion

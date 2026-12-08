@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://c_mm_metal_blade_proj" path="res://characters/megaman/metal_blade_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_special_neutral"
+display_name = "Metal Blade"
+pose_style = "megaman_buster_aim"
+vfx_type = "mm_buster_muzzle"
+attack_name = "Metal Blade (8-Dir)"
+damage = 7.5
+base_knockback = 18.0
+knockback_scaling = 62.0
+angle_degrees = 40.0
+startup_frames = 6
+active_frames = 3
+recovery_frames = 14
+animation_name = "SpecialNeutral"
+hitbox_offset = Vector3(0.9, 0.2, 0.0)
+hitbox_radius = 0.6
+is_special_attack = true
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 6
+projectile_offset = Vector3(0.95, 0.25, 0.0)
+projectile_speed = 21.0
+projectile_lifetime = 1.6
+projectile_spread_angles = [0.0]

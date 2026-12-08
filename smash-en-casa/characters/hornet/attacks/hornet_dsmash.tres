@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource("1_atk")
-attack_name = "RÃ¡faga Masiva de Seda"
-damage = 19
-base_knockback = 18
-knockback_scaling = 90
-angle_degrees = 35
-startup_frames = 8
-active_frames = 8
-recovery_frames = 22
+id = "hornet_dsmash"
+attack_name = "Erupción de Seda"
+damage = 15.0
+base_knockback = 13.0
+knockback_scaling = 88.0
+angle_degrees = 42.0
+startup_frames = 9
+active_frames = 6
+recovery_frames = 19
 animation_name = "smash_down"
-vfx_type = "silk_dome_eruption"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
-silk_cost = 4
-hitbox_offset = Vector3(0.0, 0.2, 0.0)
-hitbox_radius = 1.7
-
+silk_cost = 0
+hitbox_offset = Vector3(0.0, 0.10, 0.0)
+hitbox_radius = 1.50

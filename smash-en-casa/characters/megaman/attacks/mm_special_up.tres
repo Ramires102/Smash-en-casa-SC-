@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_special_up"
+display_name = "Rush Coil"
+pose_style = "megaman_uppercut"
+vfx_type = "mm_mega_upper"
+attack_name = "Rush Coil"
+damage = 7.0
+base_knockback = 18.0
+knockback_scaling = 55.0
+angle_degrees = 82.0
+startup_frames = 4
+active_frames = 8
+recovery_frames = 14
+animation_name = "SpecialUp"
+hitbox_offset = Vector3(0.0, 0.4, 0.0)
+hitbox_radius = 0.72
+is_special_attack = true
+self_impulse = Vector3(2.2, 16.0, 0.0)
+self_impulse_frame = 4

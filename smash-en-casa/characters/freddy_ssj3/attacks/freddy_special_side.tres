@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+[ext_resource type="PackedScene" uid="uid://mic_toss_proj" path="res://characters/freddy_ssj3/mic_toss_projectile.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_special_side"
+attack_name = "Mic Toss (Lanzamiento de Micrófono)"
+display_name = "Mic Toss Ki"
+animation_name = "SpecialSide"
+pose_style = "fnaf_mic_toss"
+vfx_type = "slash_gold"
+attack_type = "special"
+is_special_attack = true
+damage = 13.5
+base_knockback = 14.0
+knockback_scaling = 0.52
+angle_degrees = 40.0
+startup_frames = 12
+active_frames = 8
+recovery_frames = 18
+faf_frame = 36
+hitbox_offset = Vector3(1.2, 0.2, 0.0)
+hitbox_radius = 0.80
+spawns_projectile = true
+projectile_scene = ExtResource("2_proj")
+projectile_spawn_frame = 12
+projectile_speed = 18.0
+projectile_offset = Vector2(1.2, 0.2)
+projectile_lifetime = 2.0
+is_aerial = false

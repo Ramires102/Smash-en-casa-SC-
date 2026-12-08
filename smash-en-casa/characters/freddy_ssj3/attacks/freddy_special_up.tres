@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_special_up"
+attack_name = "Foxy Lunge"
+display_name = "Embestida Foxy"
+animation_name = "SpecialUp"
+pose_style = "fnaf_foxy_lunge"
+vfx_type = "foxy_dash_burst"
+attack_type = "special"
+is_special_attack = true
+damage = 11.0
+base_knockback = 10.0
+knockback_scaling = 0.35
+angle_degrees = 45.0
+startup_frames = 8
+active_frames = 10
+recovery_frames = 16
+faf_frame = 34
+hitbox_offset = Vector3(1.2, 0.2, 0.0)
+hitbox_radius = 1.0
+self_impulse = Vector2(320.0, -120.0)
+self_impulse_frame = 8
+is_aerial = true

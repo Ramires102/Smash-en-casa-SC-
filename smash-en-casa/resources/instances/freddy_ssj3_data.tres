@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3 uid="uid://c_freddy_ssj3_data"]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_chardata"]
+[ext_resource type="Resource" uid="uid://freddy_ssj3_moveset" path="res://characters/freddy_ssj3/freddy_ssj3_moveset.tres" id="2_mset"]
+[ext_resource type="PackedScene" path="res://characters/freddy_ssj3/freddy_ssj3.tscn" id="3_scene"]
+[ext_resource type="Texture2D" path="res://assets/logos/logo_freddy.png" id="4_logo"]
+
+[resource]
+script = ExtResource("1_chardata")
+character_name = "Freddy SSJ3"
+run_speed = 1.95
+walk_speed = 1.15
+initial_dash_speed = 2.10
+traction = 0.16
+jump_velocity = 15.0
+short_hop_velocity = 11.2
+air_speed = 1.02
+air_acceleration = 0.045
+air_friction = 0.012
+weight = 118.0
+gravity = 0.088
+fall_speed = 1.85
+fast_fall_speed = 2.80
+pushbox_radius = 0.52
+character_color = Color(1.0, 0.78, 0.15, 1.0)
+logo_texture = ExtResource("4_logo")
+model_scene = ExtResource("3_scene")
+model_offset = Vector3(0.0, -0.9, 0.0)
+model_scale = 1.0
+moveset = ExtResource("2_mset")

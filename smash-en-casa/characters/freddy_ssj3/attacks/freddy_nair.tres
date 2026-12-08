@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_nair"
+attack_name = "Static Jumpscare Glitch"
+display_name = "Descarga Estática 360°"
+animation_name = "NeutralAir"
+pose_style = "fnaf_nair_static"
+vfx_type = "spiral_vortex"
+attack_type = "aerial"
+is_special_attack = false
+damage = 9.5
+base_knockback = 10.0
+knockback_scaling = 0.45
+angle_degrees = 45.0
+startup_frames = 6
+active_frames = 10
+recovery_frames = 14
+faf_frame = 26
+hitbox_offset = Vector3(0.0, 0.0, 0.0)
+hitbox_radius = 1.15
+is_aerial = true

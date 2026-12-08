@@ -15,7 +15,7 @@ static func create_default_pose() -> Dictionary:
 		"pelvisOffsetY": 0.0, "pelvisOffsetZ": 0.0,
 		"pelvisPitch": 0.0, "pelvisYaw": 0.0, "pelvisRoll": 0.0,
 		"spinePitch": 0.0, "spineYaw": 0.0, "spineRoll": 0.0,
-		"headPitch": 0.0, "headYaw": 0.0, "headRoll": 0.0,
+		"headPitch": 0.0, "headYaw": 0.0, "headRoll": 0.0, "jawOpen": 0.0,
 		"armDownR": 1.12, "armFwdR": 0.35, "armCrossR": 0.35, "armRollR": -0.45, "elbowBendR": 1.25,
 		"armDownL": 1.12, "armFwdL": 0.35, "armCrossL": 0.35, "armRollL": -0.45, "elbowBendL": 1.25,
 		"hipPitchR": 0.0, "hipSplayR": 0.0, "kneeBendR": 0.0,
@@ -50,10 +50,30 @@ static func init_sans_bindings(skeleton: Skeleton3D, model_root: Node3D) -> Dict
 		}
 	return bindings
 
+static func init_freddy_bindings(skeleton: Skeleton3D, model_root: Node3D) -> Dictionary:
+	var bindings: Dictionary = {}
+	if skeleton == null or model_root == null:
+		return bindings
+	var skel_to_model_quat: Quaternion = (model_root.global_transform.basis.inverse() * skeleton.global_transform.basis).get_rotation_quaternion().normalized()
+	for idx in range(skeleton.get_bone_count()):
+		var b_name: String = skeleton.get_bone_name(idx)
+		var local_rest_quat: Quaternion = skeleton.get_bone_rest(idx).basis.get_rotation_quaternion().normalized()
+		var bone_skel_rest_quat: Quaternion = skeleton.get_bone_global_rest(idx).basis.get_rotation_quaternion().normalized()
+		var char_rest_quat: Quaternion = (skel_to_model_quat * bone_skel_rest_quat).normalized()
+		bindings[b_name] = {
+			"idx": idx,
+			"local_rest": local_rest_quat,
+			"char_rest": char_rest_quat,
+			"inv_char_rest": char_rest_quat.inverse()
+		}
+	return bindings
+
 static func _hide_extra_sans_meshes(node: Node) -> void:
 	for child in node.get_children():
-		if child is MeshInstance3D and child.name.to_lower() != "sans":
-			child.visible = false
+		if child is MeshInstance3D:
+			var lname: String = child.name.to_lower()
+			if lname != "sans" and lname != "sansmesh":
+				child.visible = false
 		_hide_extra_sans_meshes(child)
 #endregion
 
@@ -514,6 +534,224 @@ static func compute_attack_pose(atk: AttackData, p: Dictionary, attack_frame: in
 			p["armDownL"] = 0.85; p["armFwdL"] = 0.45 * extend; p["elbowBendL"] = 1.05
 			p["hipPitchR"] = 0.55 * extend; p["kneeBendR"] = 0.85 * extend; p["hipPitchL"] = 0.20 * extend; p["kneeBendL"] = 0.35 * extend
 
+		"fnaf_jab_bite":
+			p["pelvisYaw"] = -0.32 * coil + 0.45 * extend
+			p["spinePitch"] = 0.12 * coil + 0.28 * extend
+			p["headPitch"] = -0.25 * coil + 0.35 * extend
+			p["headYaw"] = -0.15 * coil + 0.20 * extend
+			p["armDownR"] = 0.85 * coil + 1.25 * extend; p["armFwdR"] = 0.40 * coil + 1.35 * extend; p["elbowBendR"] = 1.45 * coil + 0.15 * extend
+			p["armDownL"] = 1.15; p["armFwdL"] = 0.20; p["elbowBendL"] = 1.25
+			p["hipPitchL"] = 0.35 * extend; p["kneeBendL"] = 0.45 * extend
+
+		"fnaf_mic_slam":
+			p["pelvisOffsetY"] = 0.08 * coil - 0.12 * extend
+			p["spinePitch"] = -0.35 * coil + 0.45 * extend
+			p["headPitch"] = 0.20 * coil - 0.30 * extend
+			p["armDownR"] = 0.35 * coil + 1.25 * extend; p["armFwdR"] = 1.10 * coil + 1.30 * extend; p["armCrossR"] = 0.45 * coil + 0.15 * extend; p["elbowBendR"] = 1.20 * coil + 0.25 * extend
+			p["armDownL"] = 0.35 * coil + 1.25 * extend; p["armFwdL"] = 1.10 * coil + 1.30 * extend; p["armCrossL"] = 0.45 * coil + 0.15 * extend; p["elbowBendL"] = 1.20 * coil + 0.25 * extend
+			p["hipPitchR"] = 0.42 * extend; p["kneeBendR"] = 0.65 * extend; p["hipPitchL"] = -0.25 * extend; p["kneeBendL"] = 0.35 * extend
+
+		"fnaf_hat_pop":
+			p["pelvisOffsetY"] = 0.12 * extend
+			p["spinePitch"] = -0.28 * extend
+			p["headPitch"] = -0.55 * extend
+			p["armDownR"] = 0.65 * extend + 1.10 * (1.0 - extend); p["armFwdR"] = 0.35 * extend; p["elbowBendR"] = 0.85
+			p["armDownL"] = 0.65 * extend + 1.10 * (1.0 - extend); p["armFwdL"] = 0.35 * extend; p["elbowBendL"] = 0.85
+			p["kneeBendR"] = 0.35 * coil; p["kneeBendL"] = 0.35 * coil
+
+		"fnaf_scooper_sweep":
+			p["pelvisOffsetY"] = -0.18 * extend
+			p["spinePitch"] = 0.42 * extend
+			p["pelvisYaw"] = 0.45 * extend
+			p["armDownR"] = 1.45 * extend; p["armFwdR"] = 1.55 * extend; p["armCrossR"] = 0.25; p["elbowBendR"] = 0.15
+			p["armDownL"] = 0.75; p["armFwdL"] = -0.35; p["elbowBendL"] = 1.35
+			p["hipPitchR"] = 0.65 * extend; p["kneeBendR"] = 0.95 * extend; p["hipPitchL"] = -0.45 * extend; p["kneeBendL"] = 0.45 * extend
+
+		"fnaf_nair_static":
+			var glitch_n: float = sin(attack_frame * 3.5) * 0.15
+			p["pelvisYaw"] = glitch_n * 2.0; p["pelvisPitch"] = glitch_n
+			p["spinePitch"] = 0.15 + glitch_n; p["headPitch"] = -glitch_n * 1.5
+			p["armDownR"] = 0.55 + glitch_n; p["armFwdR"] = 0.65; p["elbowBendR"] = 0.45 + glitch_n
+			p["armDownL"] = 0.55 - glitch_n; p["armFwdL"] = 0.65; p["elbowBendL"] = 0.45 - glitch_n
+			p["hipPitchR"] = 0.45 + glitch_n; p["kneeBendR"] = 0.65; p["hipPitchL"] = 0.45 - glitch_n; p["kneeBendL"] = 0.65
+
+		"fnaf_fair_mic_spike":
+			p["pelvisPitch"] = -0.25 * coil + 0.35 * extend
+			p["spinePitch"] = -0.35 * coil + 0.55 * extend
+			p["headPitch"] = 0.15 * coil - 0.45 * extend
+			p["armDownR"] = 0.25 * coil + 1.45 * extend; p["armFwdR"] = 0.95 * coil + 1.25 * extend; p["elbowBendR"] = 1.45 * coil + 0.15 * extend
+			p["armDownL"] = 0.25 * coil + 1.45 * extend; p["armFwdL"] = 0.95 * coil + 1.25 * extend; p["elbowBendL"] = 1.45 * coil + 0.15 * extend
+			p["hipPitchR"] = 0.35 * coil + 0.55 * extend; p["kneeBendR"] = 0.75
+
+		"fnaf_bair_springlock":
+			p["pelvisPitch"] = 0.45 * extend
+			p["spinePitch"] = 0.40 * extend
+			p["headPitch"] = -0.25 * extend
+			p["armDownR"] = 0.85; p["armFwdR"] = 0.65 * extend; p["elbowBendR"] = 1.15
+			p["armDownL"] = 0.85; p["armFwdL"] = 0.65 * extend; p["elbowBendL"] = 1.15
+			p["hipPitchR"] = -0.85 * extend; p["kneeBendR"] = 0.25 * extend
+			p["hipPitchL"] = -0.75 * extend; p["kneeBendL"] = 0.25 * extend
+
+		"fnaf_uair_screamer":
+			p["pelvisOffsetY"] = 0.08 * extend
+			p["spinePitch"] = -0.42 * extend
+			p["headPitch"] = -0.75 * extend
+			p["armDownR"] = 0.35 * extend; p["armFwdR"] = 0.45 * extend; p["elbowBendR"] = 0.85
+			p["armDownL"] = 0.35 * extend; p["armFwdL"] = 0.45 * extend; p["elbowBendL"] = 0.85
+			p["hipPitchR"] = 0.35 * extend; p["kneeBendR"] = 0.55 * extend
+
+		"fnaf_dair_heavy_plummet":
+			p["pelvisOffsetY"] = -0.15
+			p["spinePitch"] = 0.10
+			p["headPitch"] = 0.35
+			p["armDownR"] = 1.35; p["armFwdR"] = 0.15; p["armCrossR"] = 0.35; p["elbowBendR"] = 0.25
+			p["armDownL"] = 1.35; p["armFwdL"] = 0.15; p["armCrossL"] = 0.35; p["elbowBendL"] = 0.25
+			p["hipPitchR"] = 0.15; p["kneeBendR"] = 0.25
+			p["hipPitchL"] = 0.15; p["kneeBendL"] = 0.25
+
+		"fnaf_pizza_wheel":
+			p["pelvisOffsetY"] = -0.10 * coil + 0.05 * extend
+			p["pelvisYaw"] = -0.35 * coil + 0.55 * extend
+			p["spinePitch"] = 0.25 * extend
+			p["armDownR"] = 1.10 * coil + 1.25 * extend; p["armFwdR"] = -0.45 * coil + 1.45 * extend; p["elbowBendR"] = 0.65 * coil + 0.15 * extend
+			p["armDownL"] = 0.75; p["armFwdL"] = 0.35; p["elbowBendL"] = 1.25
+			p["hipPitchR"] = 0.45 * extend; p["kneeBendR"] = 0.65 * extend
+
+		"fnaf_mic_toss":
+			p["pelvisYaw"] = -0.45 * coil + 0.65 * extend
+			p["spinePitch"] = -0.25 * coil + 0.35 * extend
+			p["armDownR"] = 0.35 * coil + 1.15 * extend; p["armFwdR"] = 0.85 * coil + 1.55 * extend; p["elbowBendR"] = 1.45 * coil + 0.10 * extend
+			p["armDownL"] = 0.85; p["armFwdL"] = -0.35 * coil + 0.45 * extend; p["elbowBendL"] = 1.35
+			p["hipPitchL"] = 0.45 * extend; p["kneeBendL"] = 0.65 * extend; p["hipPitchR"] = -0.35 * extend
+
+		"fnaf_haywire_warp":
+			var flicker_w: float = sin(attack_frame * 4.0) * 0.25
+			p["pelvisOffsetY"] = flicker_w * 0.5
+			p["pelvisPitch"] = flicker_w; p["headPitch"] = -flicker_w * 1.5
+			p["armDownR"] = 0.65 + flicker_w; p["armFwdR"] = 0.35; p["elbowBendR"] = 1.05
+			p["armDownL"] = 0.65 - flicker_w; p["armFwdL"] = 0.35; p["elbowBendL"] = 1.05
+
+		"fnaf_foxy_lunge":
+			# Embestida estilo Foxy — salto hacia adelante con mandíbula abierta y garras extendidas
+			var lunge_t: float = clampf(attack_frame / 18.0, 0.0, 1.0)
+			var leap_phase: float = smoothstep(0.0, 0.45, lunge_t)
+			var extend_phase: float = smoothstep(0.3, 0.7, lunge_t)
+			var recover_phase: float = smoothstep(0.7, 1.0, lunge_t)
+			# Cuerpo inclinado hacia adelante como lanzándose de cabeza
+			p["pelvisOffsetY"] = -0.08 + leap_phase * 0.15 - recover_phase * 0.10
+			p["pelvisPitch"] = 0.35 * leap_phase - 0.20 * recover_phase
+			p["spinePitch"] = 0.45 * extend_phase - 0.25 * recover_phase
+			# Cabeza echada hacia atrás con boca abierta (jumpscare!)
+			p["headPitch"] = -0.55 * extend_phase + 0.30 * recover_phase
+			p["jawOpen"] = 0.85 * extend_phase - 0.60 * recover_phase
+			# Brazos extendidos al frente como garras de Foxy atacando
+			p["armDownR"] = -0.15 * leap_phase + 0.25 * extend_phase
+			p["armFwdR"] = 1.45 * extend_phase - 0.80 * recover_phase
+			p["elbowBendR"] = 0.35 * leap_phase + 0.15 * extend_phase
+			p["armDownL"] = -0.15 * leap_phase + 0.25 * extend_phase
+			p["armFwdL"] = 1.45 * extend_phase - 0.80 * recover_phase
+			p["elbowBendL"] = 0.35 * leap_phase + 0.15 * extend_phase
+			# Piernas: una adelante y otra atrás como salto de corredor
+			p["hipPitchR"] = 0.65 * extend_phase - 0.40 * recover_phase
+			p["kneeBendR"] = 0.45 * leap_phase
+			p["hipPitchL"] = -0.55 * extend_phase + 0.35 * recover_phase
+			p["kneeBendL"] = 0.85 * extend_phase - 0.50 * recover_phase
+
+		"fnaf_toreador_stance":
+			var pulse_t: float = sin(attack_frame * 1.2) * 0.05
+			p["pelvisOffsetY"] = -0.06 + pulse_t
+			p["spinePitch"] = -0.08 + pulse_t
+			p["headPitch"] = -0.15
+			p["armDownR"] = 0.85; p["armFwdR"] = 0.65; p["armCrossR"] = 0.55; p["elbowBendR"] = 1.55 + pulse_t * 2.0
+			p["armDownL"] = 0.85; p["armFwdL"] = 0.65; p["armCrossL"] = 0.55; p["elbowBendL"] = 1.55 - pulse_t * 2.0
+			p["hipPitchR"] = 0.15; p["kneeBendR"] = 0.35; p["hipPitchL"] = 0.15; p["kneeBendL"] = 0.35
+
+		"sans_bone_thrust":
+			p["pelvisYaw"] = -0.25 * coil + 0.35 * extend; p["spineYaw"] = 0.28 * extend; p["headYaw"] = -0.22 * extend
+			p["armDownR"] = 0.95; p["armFwdR"] = -0.25 * coil + 1.38 * extend; p["elbowBendR"] = 1.25 * coil + 0.12 * extend
+			p["armDownL"] = 1.18; p["armFwdL"] = 0.15; p["elbowBendL"] = 1.35
+			p["hipPitchR"] = 0.25 * extend; p["kneeBendR"] = 0.35 * extend
+
+		"sans_bone_surge":
+			p["pelvisOffsetY"] = -0.10 * coil + 0.08 * extend; p["spinePitch"] = 0.18 * coil - 0.22 * extend; p["headPitch"] = -0.24 * extend
+			p["armDownR"] = 1.15 * coil + 0.15 * extend; p["armFwdR"] = 0.65 * extend; p["elbowBendR"] = 1.35 * coil + 0.25 * extend
+			p["armDownL"] = 1.15; p["armFwdL"] = 0.15; p["elbowBendL"] = 1.35
+
+		"sans_blue_sweep":
+			p["pelvisOffsetY"] = -0.22 * (coil + extend); p["pelvisPitch"] = 0.20 * extend; p["pelvisYaw"] = -0.4 * coil + 0.55 * extend
+			p["armDownR"] = 1.28; p["armFwdR"] = -0.35 * coil + 1.25 * extend; p["armCrossR"] = 0.45 * extend; p["elbowBendR"] = 0.22 * extend + 1.1 * (1.0 - extend)
+			p["hipPitchR"] = 0.72 * extend; p["kneeBendR"] = 1.05 * extend; p["hipPitchL"] = 0.45 * extend; p["kneeBendL"] = 0.85 * extend
+
+		"sans_nair_orbit":
+			var orbit_yaw: float = (-0.25 * startup_t) if is_startup else ((active_t * PI * 2.0) if is_active else 0.0)
+			p["pelvisYaw"] = orbit_yaw; p["spinePitch"] = 0.12 * extend
+			p["armDownR"] = 0.65; p["armFwdR"] = 0.55; p["elbowBendR"] = 0.55
+			p["armDownL"] = 0.65; p["armFwdL"] = 0.55; p["elbowBendL"] = 0.55
+			p["hipPitchR"] = 0.45 * extend; p["kneeBendR"] = 0.75 * extend; p["hipPitchL"] = 0.45 * extend; p["kneeBendL"] = 0.75 * extend
+
+		"sans_trombone_blast":
+			p["pelvisYaw"] = -1.15 * (startup_t if is_startup else (1.0 if is_active else (1.0 - recovery_t)))
+			p["spinePitch"] = -0.25 * extend; p["headPitch"] = -0.32 * extend; p["headYaw"] = -0.25 * extend
+			p["armDownR"] = 0.52; p["armFwdR"] = 1.15 * extend + 0.6 * coil; p["armCrossR"] = 0.42; p["elbowBendR"] = 1.25
+			p["armDownL"] = 0.55; p["armFwdL"] = 0.95 * extend + 0.5 * coil; p["armCrossL"] = 0.32; p["elbowBendL"] = 1.35
+
+		"sans_karma_spike":
+			p["spinePitch"] = -0.28 * coil + 0.46 * extend; p["headPitch"] = 0.25 * extend
+			p["armDownR"] = 0.35 * coil + 1.35 * extend; p["armFwdR"] = 0.85 * extend; p["elbowBendR"] = 0.25 * extend + 1.1 * coil
+			p["armDownL"] = 0.35 * coil + 1.35 * extend; p["armFwdL"] = 0.85 * extend; p["elbowBendL"] = 0.25 * extend + 1.1 * coil
+			p["hipPitchR"] = 0.55 * extend; p["kneeBendR"] = 0.85 * extend
+
+		"sans_blaster_summon":
+			p["pelvisYaw"] = -0.18 * coil + 0.22 * extend; p["spinePitch"] = -0.08 * extend; p["headPitch"] = 0.12 * extend
+			p["armDownR"] = 0.92; p["armFwdR"] = -0.2 * coil + 1.48 * extend; p["elbowBendR"] = 1.1 * coil + 0.10 * extend
+			p["armDownL"] = 1.18; p["armFwdL"] = 0.12; p["elbowBendL"] = 1.38
+
+		"sans_shortcut_snap":
+			p["pelvisOffsetY"] = -0.14 * coil + 0.12 * extend; p["headPitch"] = 0.18 * coil - 0.12 * extend
+			p["armDownR"] = 0.65; p["armFwdR"] = 0.72; p["armCrossR"] = 0.35; p["elbowBendR"] = 1.65 * (coil + extend)
+			p["armDownL"] = 1.18; p["armFwdL"] = 0.12; p["elbowBendL"] = 1.38
+
+		"sans_blue_soul_slam":
+			if is_startup:
+				p["pelvisOffsetY"] = -0.08 * startup_t; p["headPitch"] = 0.24 * startup_t
+				p["armDownL"] = 1.1 - 0.85 * startup_t; p["armFwdL"] = 1.25 * startup_t; p["elbowBendL"] = 0.35
+				p["armDownR"] = 1.18; p["armFwdR"] = 0.12; p["elbowBendR"] = 1.38
+			else:
+				var slam_w: float = 1.0 if is_active else (1.0 - recovery_t)
+				p["pelvisOffsetY"] = -0.15 * slam_w; p["spinePitch"] = 0.36 * slam_w; p["headPitch"] = 0.28 * slam_w
+				p["armDownL"] = 0.25 + 1.22 * slam_w; p["armFwdL"] = 1.25 * (1.0 - 0.45 * slam_w); p["elbowBendL"] = 0.15
+				p["armDownR"] = 1.18; p["armFwdR"] = 0.12; p["elbowBendR"] = 1.38
+
+		"megaman_buster_aim":
+			p["pelvisYaw"] = 0.32 * extend; p["spineYaw"] = 0.22 * extend; p["headYaw"] = -0.25 * extend
+			p["armDownR"] = 0.96; p["armFwdR"] = 1.48 * extend + 0.65 * (1.0 - extend); p["armCrossR"] = 0.12; p["elbowBendR"] = 0.06
+			p["armDownL"] = 1.08; p["armFwdL"] = -0.25 * extend; p["elbowBendL"] = 1.25
+			p["hipPitchR"] = 0.28 * extend; p["kneeBendR"] = 0.38 * extend; p["hipPitchL"] = -0.18 * extend
+
+		"megaman_slide":
+			var slide_w: float = startup_t if is_startup else (1.0 if is_active else (1.0 - recovery_t))
+			p["pelvisOffsetY"] = -0.34 * slide_w; p["pelvisPitch"] = -0.45 * slide_w; p["spinePitch"] = -0.22 * slide_w
+			p["hipPitchR"] = 1.38 * slide_w; p["kneeBendR"] = 0.08
+			p["hipPitchL"] = -0.15 * slide_w; p["kneeBendL"] = 1.35 * slide_w
+			p["armDownR"] = 0.85; p["armFwdR"] = -0.55 * slide_w; p["armDownL"] = 0.85; p["armFwdL"] = 0.45 * slide_w
+
+		"megaman_uppercut":
+			p["pelvisOffsetY"] = -0.12 * coil + 0.18 * extend; p["pelvisYaw"] = -0.35 * coil + 0.45 * extend
+			p["spinePitch"] = 0.20 * coil - 0.28 * extend; p["headPitch"] = -0.35 * extend
+			p["armDownR"] = 1.25 * coil + 0.25 * extend; p["armFwdR"] = -0.25 * coil + 1.85 * extend; p["elbowBendR"] = 0.32 * extend + 1.25 * coil
+			p["hipPitchR"] = 0.65 * extend; p["kneeBendR"] = 0.85 * extend
+
+		"megaman_sword_slash":
+			p["pelvisYaw"] = -0.45 * coil + 0.65 * extend; p["spinePitch"] = 0.28 * extend
+			p["armDownR"] = 0.45 * coil + 1.15 * extend; p["armFwdR"] = 1.35 * coil + 1.45 * extend; p["armCrossR"] = 0.55 * extend; p["elbowBendR"] = 0.15
+			p["armDownL"] = 0.95; p["armFwdL"] = -0.35 * extend; p["elbowBendL"] = 1.15
+
+		"megaman_leaf_summon":
+			var lift_w: float = startup_t if is_startup else (1.0 if is_active else (1.0 - recovery_t))
+			p["pelvisOffsetY"] = -0.06 * lift_w; p["spinePitch"] = -0.15 * lift_w
+			p["armDownR"] = 0.35 * lift_w + 1.0 * (1.0 - lift_w); p["armFwdR"] = 0.85 * lift_w; p["elbowBendR"] = 0.45
+			p["armDownL"] = 0.35 * lift_w + 1.0 * (1.0 - lift_w); p["armFwdL"] = 0.85 * lift_w; p["elbowBendL"] = 0.45
+
 		"counter_stance", _:
 			p["pelvisOffsetY"] = -0.08 * (coil + extend); p["spinePitch"] = -0.15 * coil + 0.22 * extend
 			p["armDownR"] = 0.75 * coil + 0.95 * extend + 1.1 * (1.0 - extend - coil); p["armDownL"] = p["armDownR"]
@@ -593,6 +831,64 @@ static func apply_sans_pose(skeleton: Skeleton3D, bindings: Dictionary, model_ro
 	_set_sans_bone_char_quat(skeleton, bindings, "ThighL", _quat_euler_xyz(-float(p["hipPitchL"]), 0.0, float(p["hipSplayL"])))
 	_set_sans_bone_char_quat(skeleton, bindings, "CalfL", Quaternion(Vector3.RIGHT, maxf(0.0, float(p["kneeBendL"]))))
 	_set_sans_bone_char_quat(skeleton, bindings, "FootL", Quaternion(Vector3.RIGHT, (float(p["hipPitchL"]) - float(p["kneeBendL"])) * 0.45))
+
+	if model_root != null:
+		model_root.position = base_offset + Vector3(0.0, float(p["pelvisOffsetY"]), float(p["pelvisOffsetZ"]))
+
+static func apply_freddy_pose(skeleton: Skeleton3D, bindings: Dictionary, model_root: Node3D, base_offset: Vector3, p: Dictionary) -> void:
+	if skeleton == null:
+		return
+	for b_name in bindings.keys():
+		var bd: Dictionary = bindings[b_name]
+		skeleton.set_bone_pose_rotation(bd["idx"], bd["local_rest"])
+
+	_set_sans_bone_char_quat(skeleton, bindings, "Pelvis", _quat_euler_xyz(p["pelvisPitch"], p["pelvisYaw"], p["pelvisRoll"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "Spine", _quat_euler_yxz(p["spinePitch"], p["spineYaw"], p["spineRoll"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "Head", _quat_euler_yxz(p["headPitch"], p["headYaw"], p["headRoll"]))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "ShoulderR", _build_shoulder_char_quat(-1.0, p["armDownR"], p["armFwdR"], p["armCrossR"], p["armRollR"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "ElbowR", Quaternion(Vector3.UP, float(p["elbowBendR"])))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "ShoulderL", _build_shoulder_char_quat(1.0, p["armDownL"], p["armFwdL"], p["armCrossL"], p["armRollL"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "ElbowL", Quaternion(Vector3.UP, -float(p["elbowBendL"])))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "HipR", _quat_euler_xyz(-float(p["hipPitchR"]), 0.0, -float(p["hipSplayR"])))
+	_set_sans_bone_char_quat(skeleton, bindings, "KneeR", Quaternion(Vector3.RIGHT, maxf(0.0, float(p["kneeBendR"]))))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "HipL", _quat_euler_xyz(-float(p["hipPitchL"]), 0.0, float(p["hipSplayL"])))
+	_set_sans_bone_char_quat(skeleton, bindings, "KneeL", Quaternion(Vector3.RIGHT, maxf(0.0, float(p["kneeBendL"]))))
+
+	if bindings.has("Sash"):
+		var flutter: float = sin(float(p.get("pelvisPitch", 0.0)) * 2.0) * 0.15
+		_set_sans_bone_char_quat(skeleton, bindings, "Sash", Quaternion(Vector3.RIGHT, flutter))
+
+	if model_root != null:
+		model_root.position = base_offset + Vector3(0.0, float(p["pelvisOffsetY"]), float(p["pelvisOffsetZ"]))
+
+static func apply_megaman_pose(skeleton: Skeleton3D, bindings: Dictionary, model_root: Node3D, base_offset: Vector3, p: Dictionary) -> void:
+	if skeleton == null:
+		return
+	for b_name in bindings.keys():
+		var bd: Dictionary = bindings[b_name]
+		skeleton.set_bone_pose_rotation(bd["idx"], bd["local_rest"])
+
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_Hips_01", _quat_euler_xyz(p["pelvisPitch"], p["pelvisYaw"], p["pelvisRoll"]))
+	var q_sp := _quat_euler_yxz(float(p["spinePitch"]) * 0.5, float(p["spineYaw"]) * 0.5, float(p["spineRoll"]) * 0.5)
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_Spine_02", q_sp)
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_Spine1_03", q_sp)
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_Head_06", _quat_euler_yxz(p["headPitch"], p["headYaw"], p["headRoll"]))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_RightArm_032", _build_shoulder_char_quat(-1.0, p["armDownR"], p["armFwdR"], p["armCrossR"], p["armRollR"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_RightForeArm_033", Quaternion(Vector3.UP, float(p["elbowBendR"])))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_LeftArm_09", _build_shoulder_char_quat(1.0, p["armDownL"], p["armFwdL"], p["armCrossL"], p["armRollL"]))
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_LeftForeArm_010", Quaternion(Vector3.UP, -float(p["elbowBendL"])))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_RightUpLeg_060", _quat_euler_xyz(-float(p["hipPitchR"]), 0.0, -float(p["hipSplayR"])))
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_RightLeg_061", Quaternion(Vector3.RIGHT, maxf(0.0, float(p["kneeBendR"]))))
+
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_LeftUpLeg_055", _quat_euler_xyz(-float(p["hipPitchL"]), 0.0, float(p["hipSplayL"])))
+	_set_sans_bone_char_quat(skeleton, bindings, "mixamorig_LeftLeg_056", Quaternion(Vector3.RIGHT, maxf(0.0, float(p["kneeBendL"]))))
 
 	if model_root != null:
 		model_root.position = base_offset + Vector3(0.0, float(p["pelvisOffsetY"]), float(p["pelvisOffsetZ"]))

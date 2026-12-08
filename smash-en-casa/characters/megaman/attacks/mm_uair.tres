@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "megaman_uair"
+display_name = "Air Shooter"
+pose_style = "megaman_uppercut"
+vfx_type = "mm_air_shooter"
+attack_name = "Air Shooter Tornado"
+damage = 9.5
+base_knockback = 24.0
+knockback_scaling = 84.0
+angle_degrees = 90.0
+startup_frames = 5
+active_frames = 6
+recovery_frames = 13
+animation_name = "UpAir"
+hitbox_offset = Vector3(0.0, 1.25, 0.0)
+hitbox_radius = 0.85
+is_aerial = true
+landing_lag_frames = 7

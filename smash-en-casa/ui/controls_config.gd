@@ -33,7 +33,9 @@ var _window_title_label: Label = null
 var _sidebar_buttons: Dictionary = {}
 var _controls_view: Control = null
 var _audio_view: Control = null
+var _language_view: Control = null
 var _credits_view: Control = null
+var _patches_view: Control = null
 
 var _player_tab_buttons: Dictionary = {}
 var _connect_chk_box: ColorRect = null
@@ -85,10 +87,25 @@ func _ready() -> void:
 	_select_player_tab(1)
 	_select_section("controls")
 	InputManager.controller_connection_changed.connect(_on_controller_connection_changed)
+	Events.language_changed.connect(_on_language_changed)
 
 func _exit_tree() -> void:
 	if InputManager.controller_connection_changed.is_connected(_on_controller_connection_changed):
 		InputManager.controller_connection_changed.disconnect(_on_controller_connection_changed)
+	if Events.language_changed.is_connected(_on_language_changed):
+		Events.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_locale: String) -> void:
+	if _sidebar_buttons.has("controls"):
+		_sidebar_buttons["controls"].text = LocalizationService.tr_text("TAB_CONTROLS")
+	if _sidebar_buttons.has("audio"):
+		_sidebar_buttons["audio"].text = LocalizationService.tr_text("TAB_AUDIO")
+	if _sidebar_buttons.has("language"):
+		_sidebar_buttons["language"].text = LocalizationService.tr_text("TAB_LANGUAGE")
+	if _sidebar_buttons.has("credits"):
+		_sidebar_buttons["credits"].text = LocalizationService.tr_text("TAB_CREDITS")
+	if _sidebar_buttons.has("patches"):
+		_sidebar_buttons["patches"].text = LocalizationService.tr_text("TAB_PATCHES")
 
 func _on_controller_connection_changed(_dev_id: int, _connected: bool) -> void:
 	_refresh_device_dropdown()
@@ -184,8 +201,14 @@ func _build_yuzu_ui() -> void:
 	_audio_view = _panels_builder.build_audio_view(btn_factory, status_cb)
 	body_hbox.add_child(_audio_view)
 
+	_language_view = _panels_builder.build_language_view(btn_factory, status_cb)
+	body_hbox.add_child(_language_view)
+
 	_credits_view = _panels_builder.build_credits_view(btn_factory, status_cb)
 	body_hbox.add_child(_credits_view)
+
+	_patches_view = _panels_builder.build_patches_view(btn_factory, status_cb, self)
+	body_hbox.add_child(_patches_view)
 
 	# 3. Barra inferior de diálogo (Toast de estado + OK / Apply / Cancel).
 	root_vbox.add_child(_build_dialog_footer())
@@ -240,9 +263,11 @@ func _build_sidebar() -> PanelContainer:
 	sidebar.add_child(side_vbox)
 
 	var nav_items: Array[Dictionary] = [
-		{"id": "controls", "label": "  🎮  Controles"},
-		{"id": "audio", "label": "  🔊  Sonido"},
-		{"id": "credits", "label": "  📜  Créditos"}
+		{"id": "controls", "label": LocalizationService.tr_text("TAB_CONTROLS")},
+		{"id": "audio", "label": LocalizationService.tr_text("TAB_AUDIO")},
+		{"id": "language", "label": LocalizationService.tr_text("TAB_LANGUAGE")},
+		{"id": "credits", "label": LocalizationService.tr_text("TAB_CREDITS")},
+		{"id": "patches", "label": LocalizationService.tr_text("TAB_PATCHES")}
 	]
 	for item in nav_items:
 		var sec_btn := Button.new()
@@ -846,7 +871,9 @@ func _select_section(section_id: String) -> void:
 	_stop_listening()
 	if _controls_view: _controls_view.visible = (section_id == "controls")
 	if _audio_view: _audio_view.visible = (section_id == "audio")
+	if _language_view: _language_view.visible = (section_id == "language")
 	if _credits_view: _credits_view.visible = (section_id == "credits")
+	if _patches_view: _patches_view.visible = (section_id == "patches")
 
 	for s_id in _sidebar_buttons:
 		var btn: Button = _sidebar_buttons[s_id]
@@ -858,9 +885,11 @@ func _select_section(section_id: String) -> void:
 
 	if _window_title_label:
 		match section_id:
-			"controls": _window_title_label.text = "CONFIGURACIÓN DE CONTROLES — XBOX CONTROLLER (4 JUGADORES)"
-			"audio": _window_title_label.text = "AJUSTES DE AUDIO — VOLUMEN GENERAL, VOCES, MÚSICA Y SFX"
-			"credits": _window_title_label.text = "CRÉDITOS Y AGRADECIMIENTOS — RECURSOS, MODELOS 3D Y MÚSICA"
+			"controls": _window_title_label.text = LocalizationService.tr_text("SETTINGS_TITLE_CONTROLS")
+			"audio": _window_title_label.text = LocalizationService.tr_text("SETTINGS_TITLE_AUDIO")
+			"language": _window_title_label.text = LocalizationService.tr_text("SETTINGS_TITLE_LANGUAGE")
+			"credits": _window_title_label.text = LocalizationService.tr_text("SETTINGS_TITLE_CREDITS")
+			"patches": _window_title_label.text = LocalizationService.tr_text("SETTINGS_TITLE_PATCHES")
 
 func _select_player_tab(player_id: int) -> void:
 	_stop_listening()

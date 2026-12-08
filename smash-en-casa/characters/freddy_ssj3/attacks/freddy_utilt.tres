@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_utilt"
+attack_name = "Top Hat Pop Antiair"
+display_name = "Salto de Sombrero de Copa"
+animation_name = "AttackUp"
+pose_style = "fnaf_hat_pop"
+vfx_type = "freddy_hat_spring_burst"
+attack_type = "ground"
+is_special_attack = false
+damage = 10.0
+base_knockback = 13.0
+knockback_scaling = 0.50
+angle_degrees = 88.0
+startup_frames = 7
+active_frames = 7
+recovery_frames = 14
+faf_frame = 26
+hitbox_offset = Vector3(0.1, 1.45, 0.0)
+hitbox_radius = 0.80
+is_aerial = false

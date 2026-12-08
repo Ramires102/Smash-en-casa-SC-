@@ -23,6 +23,8 @@ var skeleton: Skeleton3D = null
 
 var is_gogeta: bool = false
 var is_sans: bool = false
+var is_freddy: bool = false
+var is_megaman: bool = false
 var active_state_name: String = "Idle"
 var state_elapsed: float = 0.0
 var active_attack: AttackData = null
@@ -34,6 +36,8 @@ var _pose_initialized: bool = false
 
 var _gogeta_bones: Dictionary = {}
 var _sans_bindings: Dictionary = {}
+var _freddy_bindings: Dictionary = {}
+var _megaman_bindings: Dictionary = {}
 var _cur_pose: Dictionary = {}
 var _tgt_pose: Dictionary = {}
 var _vfx_controller: CombatVfxController = CombatVfxController.new()
@@ -115,21 +119,25 @@ func _initialize_animation_mode(data: CharacterData) -> void:
 	var char_id: String = data.character_name.to_lower() if data != null else ""
 	is_gogeta = false
 	is_sans = false
+	is_freddy = false
+	is_megaman = false
 
 	if skeleton != null:
-		if char_id.contains("gogeta") or skeleton.find_bone("Sash") != -1:
+		if char_id.contains("freddy"):
+			is_freddy = true
+			_freddy_bindings = ProceduralPoseSolver.init_freddy_bindings(skeleton, model_root)
+		elif char_id.contains("mega"):
+			is_megaman = true
+			_megaman_bindings = ProceduralPoseSolver.init_freddy_bindings(skeleton, model_root)
+		elif char_id.contains("gogeta") or skeleton.find_bone("Sash") != -1:
 			is_gogeta = true
 			_gogeta_bones = ProceduralPoseSolver.init_gogeta_bones(skeleton)
 			ProceduralMovesetBuilder.inject_gogeta_moveset(_character)
-		elif char_id.contains("sans") or skeleton.find_bone("Spine_1") != -1 or skeleton.find_bone("UpperarmR") != -1:
-			is_sans = true
-			_sans_bindings = ProceduralPoseSolver.init_sans_bindings(skeleton, model_root)
-			ProceduralMovesetBuilder.inject_sans_moveset(_character)
 
 	_refresh_active_player()
 	_vfx_controller.build_for_character(_character)
 
-	if is_gogeta or is_sans:
+	if is_gogeta or is_sans or is_freddy or is_megaman:
 		stop()
 		_update_procedural_rig(0.016)
 	else:
@@ -145,7 +153,7 @@ func _initialize_animation_mode(data: CharacterData) -> void:
 
 #region API Pública de Reproducción
 func set_paused(paused: bool) -> void:
-	if is_gogeta or is_sans:
+	if is_gogeta or is_sans or is_freddy or is_megaman:
 		return
 	var scale_val: float = 0.0 if paused else 1.0
 	if _active_player:
@@ -160,7 +168,7 @@ func stop() -> void:
 		animation_player.stop()
 
 func on_facing_direction_changed(_dir: float) -> void:
-	if is_gogeta or is_sans or _current_animation_name.is_empty():
+	if is_gogeta or is_sans or is_freddy or is_megaman or _current_animation_name.is_empty():
 		return
 	var base_name: String = _current_animation_name.replace("_Left", "")
 	if base_name in ["Idle", "Walk", "Run", "Dash"]:
@@ -177,7 +185,7 @@ func play_animation(anim_name: String, custom_speed: float = 1.0, blend_time: fl
 		attack_phase = "none"
 		_vfx_controller.hide_all()
 
-	if is_gogeta or is_sans:
+	if is_gogeta or is_sans or is_freddy or is_megaman:
 		return
 
 	if not _active_player:
@@ -201,6 +209,14 @@ func play_animation(anim_name: String, custom_speed: float = 1.0, blend_time: fl
 		_active_player.play(clip_to_play, blend_time, custom_speed)
 
 func play_attack_animation(anim_name: String, target_duration: float = 0.0, atk_data: AttackData = null) -> void:
+	if not is_gogeta and not is_sans and not is_freddy and not is_megaman:
+		var speed: float = 1.0
+		if target_duration > 0.0:
+			var clip_len: float = get_animation_length(anim_name)
+			if clip_len > 0.0:
+				speed = clampf(clip_len / target_duration, 0.5, 4.0)
+		play_animation(anim_name, speed, 0.02)
+
 	_current_animation_name = anim_name
 	active_state_name = "Attack"
 	state_elapsed = 0.0
@@ -209,19 +225,18 @@ func play_attack_animation(anim_name: String, target_duration: float = 0.0, atk_
 	if atk_data != null:
 		active_attack = atk_data
 
-	if not is_gogeta and not is_sans:
-		var speed: float = 1.0
-		if target_duration > 0.0:
-			var clip_len: float = get_animation_length(anim_name)
-			if clip_len > 0.0:
-				speed = clampf(clip_len / target_duration, 0.5, 4.0)
-		play_animation(anim_name, speed, 0.02)
-
 func update_attack_frame(frame: int, phase: String, atk_data: AttackData = null) -> void:
+	active_state_name = "Attack"
 	attack_frame = frame
 	attack_phase = phase
 	if atk_data != null:
 		active_attack = atk_data
+
+func set_sans_jab2_target(height_m: float, fwd_m: float, floor_local_y_m: float) -> void:
+	if _vfx_controller:
+		_vfx_controller.sans_jab2_height_m = height_m
+		_vfx_controller.sans_jab2_fwd_m = fwd_m
+		_vfx_controller.sans_jab2_floor_y_m = floor_local_y_m
 
 func get_animation_length(anim_name: String) -> float:
 	if not _active_player:
@@ -246,11 +261,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	state_elapsed += delta
-	if is_gogeta or is_sans:
+	if is_gogeta or is_sans or is_freddy or is_megaman:
 		_sync_state_from_character()
 		_update_procedural_rig(delta)
 
-	_vfx_controller.update(state_elapsed, is_gogeta, active_state_name, active_attack, attack_phase)
+	_vfx_controller.update(state_elapsed, is_gogeta or is_freddy, active_state_name, active_attack, attack_phase)
 
 func _sync_state_from_character() -> void:
 	if _character == null or not ("state_machine" in _character) or _character.state_machine == null:
@@ -292,7 +307,7 @@ func _classify_state_category(raw_state: String) -> String:
 func _update_procedural_rig(dt: float) -> void:
 	var safe_dt: float = minf(dt, 0.05)
 	ProceduralPoseSolver.compute_target_pose(
-		_tgt_pose, state_elapsed, is_gogeta, is_sans,
+		_tgt_pose, state_elapsed, is_gogeta or is_freddy, is_sans,
 		active_state_name, is_sliding_knockdown, is_double_jumping,
 		active_attack, attack_frame, attack_phase
 	)
@@ -312,13 +327,19 @@ func _update_procedural_rig(dt: float) -> void:
 		_pose_initialized = true
 	else:
 		for k in _tgt_pose.keys():
-			_cur_pose[k] = CharacterController.damp(float(_cur_pose[k]), float(_tgt_pose[k]), damp_lambda, safe_dt)
+			_cur_pose[k] = CharacterController.damp(float(_cur_pose.get(k, 0.0)), float(_tgt_pose[k]), damp_lambda, safe_dt)
 
 	if is_gogeta:
 		ProceduralPoseSolver.apply_gogeta_pose(skeleton, _gogeta_bones, _cur_pose, state_elapsed, active_state_name == "Run")
+	elif is_freddy:
+		var base_off: Vector3 = _character.character_data.model_offset if (_character and "character_data" in _character and _character.character_data) else Vector3(0.0, -0.9, 0.0)
+		ProceduralPoseSolver.apply_freddy_pose(skeleton, _freddy_bindings, model_root, base_off, _cur_pose)
 	elif is_sans:
 		var base_off: Vector3 = _character.character_data.model_offset if (_character and "character_data" in _character and _character.character_data) else Vector3(0.0, -0.9, 0.0)
 		ProceduralPoseSolver.apply_sans_pose(skeleton, _sans_bindings, model_root, base_off, _cur_pose)
+	elif is_megaman:
+		var base_off: Vector3 = _character.character_data.model_offset if (_character and "character_data" in _character and _character.character_data) else Vector3(0.0, -0.9, 0.0)
+		ProceduralPoseSolver.apply_megaman_pose(skeleton, _megaman_bindings, model_root, base_off, _cur_pose)
 #endregion
 
 #region Búsqueda de Clips en AnimationPlayer

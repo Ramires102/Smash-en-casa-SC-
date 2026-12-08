@@ -14,5 +14,6 @@ var jump_pressed: bool = false
 var jump_held: bool = false
 var attack_pressed: bool = false
 var special_pressed: bool = false
+var special_held: bool = false
 var shield_pressed: bool = false
 var shield_just_pressed: bool = false

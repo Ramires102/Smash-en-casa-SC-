@@ -15,6 +15,7 @@ signal hit_confirmed(impact: ImpactData)
 
 @export var speed: float = 650.0
 @export var lifetime: float = 2.5
+@export var destroy_on_hit: bool = true
 ## Propiedad conservada por compatibilidad con escenas .tscn de proyectiles heredados.
 @export var is_silver_knife: bool = true
 
@@ -113,7 +114,8 @@ func _on_area_entered(area: Area2D) -> void:
 		if target_owner != owner_character:
 			hit_hurtboxes.append(area)
 			_process_projectile_hit(area, target_owner)
-			queue_free()
+			if destroy_on_hit:
+				queue_free()
 
 func _evaluate_projectile_damage() -> float:
 	if attack_data == null:
@@ -128,7 +130,7 @@ func _evaluate_projectile_damage() -> float:
 	return attack_data.far_range_damage
 
 func _process_projectile_hit(hurtbox: Hurtbox, target_owner: Node2D) -> void:
-	var facing: float = signf(velocity.x) if absf(velocity.x) > 0.01 else 1.0
+	var facing: float = signf(velocity.x) if absf(velocity.x) > 0.01 else (1.0 if cos(rotation) >= 0.0 else -1.0)
 	var atk_name: String = attack_data.attack_name if attack_data else "Projectile"
 	var impact: ImpactData = ImpactData.create_from_attack(
 		current_swing_id,
@@ -141,3 +143,6 @@ func _process_projectile_hit(hurtbox: Hurtbox, target_owner: Node2D) -> void:
 	)
 	hit_confirmed.emit(impact)
 	hurtbox.receive_impact(impact)
+	if is_instance_valid(owner_character) and owner_character.has_method("is_sans") and owner_character.is_sans():
+		if is_instance_valid(target_owner) and target_owner.has_method("apply_karma"):
+			target_owner.apply_karma(1.6, 2.5)

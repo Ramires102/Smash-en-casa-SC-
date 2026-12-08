@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MoveSet" load_steps=15 format=3 uid="uid://freddy_ssj3_moveset"]
+
+[ext_resource type="Script" path="res://resources/moveset.gd" id="1_mset"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_jab.tres" id="2_jab"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_stilt.tres" id="3_stilt"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_utilt.tres" id="4_utilt"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_dtilt.tres" id="5_dtilt"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_nair.tres" id="6_nair"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_fair.tres" id="7_fair"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_bair.tres" id="8_bair"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_uair.tres" id="9_uair"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_dair.tres" id="10_dair"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_special_neutral.tres" id="11_spn"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_special_side.tres" id="12_sps"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_special_up.tres" id="13_spu"]
+[ext_resource type="Resource" path="res://characters/freddy_ssj3/attacks/freddy_special_down.tres" id="14_spd"]
+
+[resource]
+script = ExtResource("1_mset")
+neutral_attack = ExtResource("2_jab")
+side_tilt = ExtResource("3_stilt")
+up_tilt = ExtResource("4_utilt")
+down_tilt = ExtResource("5_dtilt")
+forward_smash = ExtResource("3_stilt")
+up_smash = ExtResource("4_utilt")
+down_smash = ExtResource("5_dtilt")
+neutral_air = ExtResource("6_nair")
+forward_air = ExtResource("7_fair")
+back_air = ExtResource("8_bair")
+up_air = ExtResource("9_uair")
+down_air = ExtResource("10_dair")
+special_neutral = ExtResource("11_spn")
+special_side = ExtResource("12_sps")
+special_up = ExtResource("13_spu")
+special_down = ExtResource("14_spd")

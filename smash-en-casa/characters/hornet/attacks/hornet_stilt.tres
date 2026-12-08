@@ -4,19 +4,20 @@
 
 [resource]
 script = ExtResource("1_atk")
+id = "hornet_stilt"
 attack_name = "Estocada de Aguja"
-damage = 9
-base_knockback = 8
-knockback_scaling = 45
-angle_degrees = 38
+damage = 8.5
+base_knockback = 8.0
+knockback_scaling = 52.0
+angle_degrees = 36.0
 startup_frames = 5
 active_frames = 4
-recovery_frames = 11
+recovery_frames = 10
+faf_frame = 17
 animation_name = "tilt_side"
-vfx_type = "silk_thrust_starburst"
+vfx_type = "none"
 is_aerial = false
 is_special_attack = false
 silk_cost = 0
-hitbox_offset = Vector3(1.25, 0.20, 0.0)
-hitbox_radius = 0.65
-
+hitbox_offset = Vector3(1.30, 0.15, 0.0)
+hitbox_radius = 0.72

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+id = "freddy_bair"
+attack_name = "Springlock Snap"
+display_name = "Contragolpe Springlock"
+animation_name = "BackAir"
+pose_style = "fnaf_bair_springlock"
+vfx_type = "freddy_animatronic_claw"
+attack_type = "aerial"
+is_special_attack = false
+damage = 12.5
+base_knockback = 15.0
+knockback_scaling = 0.60
+angle_degrees = 145.0
+startup_frames = 9
+active_frames = 5
+recovery_frames = 16
+faf_frame = 28
+hitbox_offset = Vector3(-1.15, 0.0, 0.0)
+hitbox_radius = 0.80
+is_aerial = true

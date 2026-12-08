@@ -14,6 +14,7 @@ extends Node3D
 const MENU_FONT: Font = preload("res://ui/Fondos de texto/kamikaze_condensed.tres")
 const LEADERBOARD_SCENE: PackedScene = preload("res://ui/leaderboard.tscn")
 const CONTROLS_CONFIG_SCENE: PackedScene = preload("res://ui/controls_config.tscn")
+const PATCH_POPUP_SCENE: PackedScene = preload("res://ui/patch_notes_popup.tscn")
 
 #region Referencias de Escena
 @onready var background_stage: Node3D = $BackgroundStage
@@ -45,6 +46,7 @@ var _bg_rotation: float = 0.0
 
 var _controls_config_instance: Control = null
 var _leaderboard_instance: Control = null
+var _patch_popup_instance: Control = null
 var _sfx_move: AudioStreamWAV = null
 var _sfx_select: AudioStreamWAV = null
 
@@ -68,6 +70,37 @@ func _ready() -> void:
 	_setup_character_showcase()
 	_setup_main_menu_hidden()
 	_show_press_start_screen()
+	Events.language_changed.connect(_on_language_changed)
+	_refresh_localized_texts()
+	call_deferred("_check_and_show_patch_notes")
+
+func _exit_tree() -> void:
+	if Events.language_changed.is_connected(_on_language_changed):
+		Events.language_changed.disconnect(_on_language_changed)
+
+func _on_language_changed(_new_locale: String) -> void:
+	_refresh_localized_texts()
+
+func _refresh_localized_texts() -> void:
+	if press_start_label:
+		press_start_label.text = LocalizationService.tr_text("MENU_PRESS_ANY_KEY")
+
+	var localized_opts: Dictionary = {
+		"vs_mode": {"text": LocalizationService.tr_text("MENU_VS"), "sub": LocalizationService.tr_text("MENU_VS_SUB")},
+		"training": {"text": LocalizationService.tr_text("MENU_TRAINING"), "sub": LocalizationService.tr_text("MENU_TRAINING_SUB")},
+		"leaderboard": {"text": LocalizationService.tr_text("MENU_LEADERBOARD"), "sub": LocalizationService.tr_text("MENU_LEADERBOARD_SUB")},
+		"options": {"text": LocalizationService.tr_text("MENU_OPTIONS"), "sub": LocalizationService.tr_text("MENU_OPTIONS_SUB")},
+		"quit": {"text": LocalizationService.tr_text("MENU_QUIT"), "sub": LocalizationService.tr_text("MENU_QUIT_SUB")}
+	}
+
+	for opt in menu_options:
+		var opt_id: String = opt.get("id", "")
+		if localized_opts.has(opt_id):
+			opt["text"] = localized_opts[opt_id]["text"]
+			opt["sub"] = localized_opts[opt_id]["sub"]
+			var btn: Button = opt.get("button", null)
+			if is_instance_valid(btn):
+				btn.text = "  %s  %s" % [opt.get("icon", ""), opt["text"]]
 
 func _process(delta: float) -> void:
 	_bg_rotation += delta * 0.12
@@ -450,7 +483,7 @@ func _navigate_menu(direction: int) -> void:
 		_play_sfx(_sfx_move)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_instance_valid(_controls_config_instance) or is_instance_valid(_leaderboard_instance):
+	if is_instance_valid(_controls_config_instance) or is_instance_valid(_leaderboard_instance) or is_instance_valid(_patch_popup_instance):
 		return
 
 	if press_start_visible:
@@ -529,4 +562,20 @@ func _on_options() -> void:
 
 func _on_quit() -> void:
 	get_tree().quit()
+
+func _check_and_show_patch_notes() -> void:
+	if not PatchManager.has_unseen_patch():
+		return
+	if is_instance_valid(_patch_popup_instance):
+		return
+	var unseen: Dictionary = PatchManager.get_latest_unseen_patch()
+	if unseen.is_empty():
+		return
+	_patch_popup_instance = PATCH_POPUP_SCENE.instantiate()
+	_patch_popup_instance.setup_patch(unseen)
+	_patch_popup_instance.closed.connect(func() -> void:
+		_patch_popup_instance = null
+		_update_menu_selection()
+	)
+	$UILayer.add_child(_patch_popup_instance)
 #endregion
