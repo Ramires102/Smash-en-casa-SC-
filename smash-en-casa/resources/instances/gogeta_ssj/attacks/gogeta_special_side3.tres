@@ -22,3 +22,4 @@ self_impulse = Vector3(3.731, -13.481, 0.0)
 self_impulse_frame = 7
 is_special_attack = true
 sub_hitboxes = []
+vfx_type = "slash_gold"

@@ -27,3 +27,4 @@ drag_defender_on_hit = true
 disable_gravity_during_active = true
 is_special_attack = true
 sub_hitboxes = []
+vfx_type = "slash_gold"

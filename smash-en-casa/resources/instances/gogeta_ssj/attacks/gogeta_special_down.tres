@@ -26,3 +26,4 @@ toss_behind_on_hit = true
 auto_followup_always = true
 is_special_attack = true
 sub_hitboxes = []
+vfx_type = "slash_gold"

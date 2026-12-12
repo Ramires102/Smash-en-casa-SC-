@@ -19,3 +19,4 @@ hitbox_radius = 0.617
 combo_next = null
 combo_window_frames = 0
 sub_hitboxes = []
+vfx_type = "slash_gold"

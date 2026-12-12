@@ -16,7 +16,7 @@ extends Resource
 @export var display_name: String = ""
 @export var animation_name: String = "Attack"
 @export var pose_style: String = "jab_combo"
-@export var vfx_type: String = "slash_gold"
+@export var vfx_type: String = "none"
 @export var attack_type: String = "normal"
 @export var is_special_attack: bool = false
 ## Costo de Seda para movimientos especiales de Hornet (0 para el resto del elenco).

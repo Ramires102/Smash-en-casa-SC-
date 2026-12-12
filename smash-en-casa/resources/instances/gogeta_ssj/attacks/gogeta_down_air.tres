@@ -23,3 +23,4 @@ divekick_speed = Vector2(378.0, 560.0)
 is_aerial = true
 landing_lag_frames = 9
 sub_hitboxes = []
+vfx_type = "slash_gold"
